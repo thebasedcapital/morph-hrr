@@ -11,3 +11,4 @@ venv/
 native/target/
 src/morph_hrr/libmorph_hrr_native.*
 src/morph_hrr/morph_hrr_native.dll
+demo/*.mp4

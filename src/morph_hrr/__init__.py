@@ -145,6 +145,10 @@ __all__ = [
     "SmolLM2Model",
     "MorphHRRCompressedEmbedLayer",
     "LiveOOVInjector",
+    "norm_match_embeddings",
+    "MorphHRRHFEmbeddingWrapper",
+    "PatchedModelHandle",
+    "patch_hf_model_oov",
 ]
 
 _NN_EXPORTS = {
@@ -162,6 +166,13 @@ _LLM_EVAL_EXPORTS = {
     "LiveOOVInjector",
 }
 
+_HF_PATCH_EXPORTS = {
+    "norm_match_embeddings",
+    "MorphHRRHFEmbeddingWrapper",
+    "PatchedModelHandle",
+    "patch_hf_model_oov",
+}
+
 
 def __getattr__(name: str):
     if name in _NN_EXPORTS:
@@ -172,4 +183,8 @@ def __getattr__(name: str):
         from . import llm_eval as _llm_eval
 
         return getattr(_llm_eval, name)
+    if name in _HF_PATCH_EXPORTS:
+        from . import hf_patch as _hf_patch
+
+        return getattr(_hf_patch, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -145,14 +145,26 @@ idx.search_analogy("unhappy", set_prefix="re", top_k=3)  # -> "rehappy"
 idx.save("terms.npz")
 ```
 
-### 5. CLI (`morph-hrr`)
+### 5. CLI (`morph-hrr`) — Including Zero-GPU 4-Bit Codebase Search
 
 ```bash
 morph-hrr segment antidisestablishmentarianism international running HTTPSConnection
 morph-hrr similarity running run --mode osc
 morph-hrr roundtrip "Running unhappily on HTTPSConnection! 🚀"
 morph-hrr surgery unhappy --set-prefix re
+
+# Index any codebase into a 4-bit Rust-SIMD MorphIndex (<2s) & query typos/roots:
+morph-hrr index . --out .morph_index.npz --bits 4
+morph-hrr find "unserialzble" --index .morph_index.npz
+morph-hrr find "quantiz" --index .morph_index.npz --by-root
 ```
+
+### 6. Interactive Visual Playground, 1080p Demo Video & Cloud GPU Distillation
+
+- **Interactive Playground:** Open `demo/index.html` directly in any browser (or run `python demo/server.py` for live Rust AVX2 SIMD inference).
+- **1080p Demo Video:** Render locally via `python demo/render_video.py` (outputs `demo/morph_hrr_viral_demo.mp4`).
+- **Distill Any Popular HuggingFace Model (`Qwen/Qwen3-0.6B`, `SmolLM2-360M`, `Llama-3.2-1B`) on GCP / Runpod:** See [`training/README.md`](training/README.md) and `./training/gcp_launch.sh --model_id Qwen/Qwen3-0.6B --gpu l4 --auto-stop`.
+- **5-Line HuggingFace OOV Patcher:** `from morph_hrr import patch_hf_model_oov, norm_match_embeddings, MorphHRRHFEmbeddingWrapper`.
 
 ---
 
