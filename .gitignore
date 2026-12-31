@@ -12,3 +12,7 @@ native/target/
 src/morph_hrr/libmorph_hrr_native.*
 src/morph_hrr/morph_hrr_native.dll
 demo/*.mp4
+demo/cinetic_film/*.mp4
+demo/cinetic_film/*.wav
+demo/cinetic_film/pace.json
+demo/cinetic_film/review_proof/

@@ -16,11 +16,11 @@ REVIEW_DIR="$DIR/review_proof"
 rm -f "$SILENT_MP4" "$RAW_WAV" "$NORM_WAV" "$PACE_JSON"
 rm -rf "$REVIEW_DIR"
 
-echo "=== [1/5] Rendering 1920x1080 @ 60fps (1440 frames, 2x shutter) ==="
+echo "=== [1/5] Rendering 1920x1080 @ 60fps (1800 frames / 30.0s, 2x shutter) ==="
 "$PW_PYTHON" "$CINETIC_SCRIPTS/canvas_movie.py" "$DIR/film.html" \
-  --movie "$SILENT_MP4" --samples 2 --shutter 0.42 --threads 4
+  --movie "$SILENT_MP4" --samples 2 --shutter 0.42 --threads 6
 
-echo "=== [2/5] Synthesizing 48 kHz stereo score + frame-locked foley ==="
+echo "=== [2/5] Synthesizing 48 kHz 3-layer stereo score + frame-locked foley ==="
 "$AUDIO_PYTHON" "$DIR/score.py" --out "$RAW_WAV"
 
 echo "=== [3/5] Two-pass EBU R128 loudnorm (-14.5 LUFS, -1.5 dBTP) ==="
@@ -47,8 +47,8 @@ ffmpeg -nostdin -y -v error -i "$SILENT_MP4" -i "$NORM_WAV" \
   "$OUT_MP4"
 
 echo "=== [5/5] Running Cinetic tempo.py & review.py --web ==="
-"$PW_PYTHON" "$CINETIC_SCRIPTS/tempo.py" "$OUT_MP4" --out "$PACE_JSON" --tail 1.2
+"$PW_PYTHON" "$CINETIC_SCRIPTS/tempo.py" "$OUT_MP4" --out "$PACE_JSON" --tail 1.5
 "$PW_PYTHON" "$CINETIC_SCRIPTS/review.py" "$OUT_MP4" --web --size 1920x1080 --fps 60 \
-  --out "$REVIEW_DIR" --at 1.5 5.8 11.8 16.5 22.8
+  --out "$REVIEW_DIR" --at 2.6 8.2 14.8 19.6 22.8 26.0 29.0
 
 echo "Done: $OUT_MP4"

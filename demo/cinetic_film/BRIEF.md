@@ -1,19 +1,18 @@
-# morph-hrr v1.1 — Cinetic Studio 3.1 Launch Film Brief
+# morph-hrr v1.1 — Cinetic Studio 3.1 Flagship Launch Film Brief (30.0s Director's Cut)
 
 ## Subject & Promise
-`morph-hrr v1.1` is a lossless, compositional holographic morpheme tokenizer, native Rust AVX2 SIMD engine, pretrained LLM embedding bridge, and 4-bit algebraic vector index — backed by 33 pure-kernel Lean 4 theorems.
+`morph-hrr v1.1` is a 100% lossless, vocabulary-free compositional holographic morpheme tokenizer, native Rust AVX2+FMA SIMD engine, pretrained LLM embedding bridge, and 4-bit algebraic vector index — backed by 33 pure-kernel Lean 4.37.1 theorems.
 
 ## Viewer Takeaway
-One typo shatters standard BPE into broken fragments and mispredicts the sentence. Replacing that shattered span with a single holographic vector heals the real 30-layer SmolLM2-135M continuation in place — and because Orthogonal Subspace Carving keeps morpheme slots independent (`cos = 1.000`), you can swap `un` for `re` in pure vector math without touching `happy`, round-trip arbitrary UTF-8 losslessly at 85.5× Rust AVX2 speed, and verify the core algebra in Lean 4.
+One typo (`disconectted`) shatters standard BPE into 4 broken fragments (`dis · con · ect · ted`), distorting 30-layer `SmolLM2-135M` attention (`KL = 0.310`) into mispredicting `"main"`. Fusing those shattered pieces into a single 2,048-D holographic vector heals the live 30-layer forward pass in place (`"network"`, `-22.3%` tokens, `6.8×` lower KL, `94.4%` Top-1 clean match, zero retraining). Because Orthogonal Subspace Carving keeps `prefix`, `root`, and `suffix` slots orthogonal (`cos = 1.000`, `Δ = 0.0000`), swapping `un` for `re` on `unbreakable` in pure vector algebra decodes straight to `rebreakable` with zero cross-talk on `break` or `able` — scaling to arbitrary UTF-8 at `85.5×` Rust AVX2 speed, `0.97 ms` 4-bit codebase search, and 33 machine-checked Lean 4 theorems.
 
-## Editorial Palette & Typography
-- **Ground:** Warm parchment `#F6F1E4` (Beats 1, 2, 3, 5); purposeful dark-ink `#16130F` (Beat 4 only)
-- **Ink:** `#2A2620` / muted `#6D665A` (light); `#EBE3D1` / muted `#A59C8B` (dark)
-- **Accents:** TBC Vermilion `#B83E2D` (BPE fracture & TBC emblem, <= 10% area), Sage `#526C50` / `#7FA876` (healed/verified states)
-- **Typeface:** `DM Sans` variable (`dm-sans.woff2`), regular/medium (`400`/`500`/`600`), zero eyebrows, zero uppercase pills, zero poster weights
-- **Format:** `1920 × 1080`, `60 fps`, `24.0s` (`1,440` frames), Rec.709 `yuv420p`, stereo 48 kHz AAC normalized to `-14.5 LUFS`, `< -1.5 dBTP`
+## Editorial Scale, Palette & Typography
+- **Monumental Full-Stage Framing:** Designed for both widescreen theater playback on `tbcresearch.org/morph-hrr/` and instant 390px-wide mobile legibility on X/Twitter (`62px–122px` hero typography, `1520px–1560px` full-stage holographic instruments, optical `1.36× → 1.00×` camera open).
+- **Ground:** Warm parchment `#F6F1E4` (Beats 1, 2, 3, 5); purposeful obsidian dark-ink `#16130F` / card `#1F1B16` (Beat 4).
+- **Ink:** `#2A2620` / `#5C5549` (light); `#F2EAD8` / `#B5AC9A` (dark).
+- **Accents:** TBC Vermilion `#B83E2D` (BPE fracture & TBC emblem, <= 10% screen area), Sage `#4A6848` / `#86B47C` (healed, invariant, and verified states).
+- **Format:** `1920 × 1080`, `60 fps`, `30.0s` (`1,800` frames), Rec.709 `yuv420p` (`crf 15`, `2×` shutter exposure), 48 kHz 3-layer stereo score + frame-locked foley normalized to `-14.5 LUFS`, `< -1.5 dBTP`.
 
 ## Real Data Grounding
-- 64-bin holographic energy/phase profiles (`disconectted`, `unhappy`, `rehappy`, `HTTPSConnection`, `evlerimizden`, `日本語`) and 32-bin unmixed OSC subspaces (`prefix`, `root`, `suffix`) extracted directly from `MorphemeTokenizer(dim=2048, mode="osc")`.
-- Verified metrics from `benchmarks/results.json` and `benchmarks/smollm2_forward_results.json`.
-- Official TBC Research SVG mark from `tbcresearch.org`.
+- Real 64-bin vectors (`disconectted`, `disconnected`, `unbreakable`, `rebreakable`, `HTTPSConnection`, `evlerimizden`, `日本語`), all 3 active 64-bin OSC slot subspaces (`prefix`, `root`, `suffix` of `unbreakable` → `rebreakable`), and 32 real `rfft` Clifford-torus phase angles extracted directly from `MorphemeTokenizer(dim=2048, mode="osc")`.
+- Verified metrics from `benchmarks/results.json`, `benchmarks/smollm2_forward_results.json`, and 33 primary theorem identifiers from `lean/MorphHRRProofs.lean`.
