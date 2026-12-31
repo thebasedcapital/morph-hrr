@@ -120,6 +120,12 @@ class _SlotCodec:
         weights_np[-1, 0] = 0.5
         # Gather symbol vectors and apply shift-equivariant 2x2 rotations at pos 0..L.
         if backend == "numpy":
+            from ._native import HAS_NATIVE, native_encode_bytes
+
+            if HAS_NATIVE:
+                return native_encode_bytes(
+                    data, self.codebook_np, self.cos_pos_np, self.sin_pos_np, eos_weight=0.5
+                )
             syms = cb[indices]  # (L+1, slot_dim)
             rotated = block2_rotate(syms, cp[: len(indices)], sp[: len(indices)])
             return l2_normalize(np.sum(rotated * weights_np, axis=0))
@@ -215,6 +221,18 @@ class _SlotCodec:
         return seq[:length], res_norm, coeffs
 
     def decode_bytes(self, vec: np.ndarray, max_len: int | None = None) -> bytes:
+        from ._native import HAS_NATIVE, native_omp_decode_bytes
+
+        if HAS_NATIVE:
+            eff_max = self.max_seq_len if max_len is None else min(int(max_len), self.max_seq_len)
+            return native_omp_decode_bytes(
+                vec,
+                self.codebook_np,
+                self.cos_pos_np,
+                self.sin_pos_np,
+                max_len=eff_max,
+                eos_weight=0.5,
+            )
         r0 = np.asarray(vec, dtype=np.float32).reshape(-1)
         norm0 = float(np.linalg.norm(r0))
         if norm0 < 1e-6:
@@ -391,6 +409,11 @@ class OSCEngine:
         """Apply global two-stage signed FWHT holographic mixing (exact isometry)."""
         backend = infer_backend(x)
         xf = _ensure_backend(x, backend, "float32")
+        if backend == "numpy":
+            from ._native import HAS_NATIVE, native_mix
+
+            if HAS_NATIVE:
+                return native_mix(xf, self._s1_np, self._s2_np)
         s1, s2 = self._get_signs(backend)
         y = fwht(xf * s1, normalize=True)
         if not self._is_pow2:
@@ -401,6 +424,11 @@ class OSCEngine:
         """Exact inverse of ``mix``."""
         backend = infer_backend(y)
         yf = _ensure_backend(y, backend, "float32")
+        if backend == "numpy":
+            from ._native import HAS_NATIVE, native_unmix
+
+            if HAS_NATIVE:
+                return native_unmix(yf, self._s1_np, self._s2_np)
         s1, s2 = self._get_signs(backend)
         x = fwht(yf, normalize=True) * s2
         if not self._is_pow2:

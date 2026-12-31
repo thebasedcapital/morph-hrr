@@ -227,6 +227,11 @@ def fwht(x: Any, normalize: bool = True) -> Any:
     dim = xf.shape[-1]
     if dim <= 1:
         return xf
+    if backend == "numpy":
+        from ._native import HAS_NATIVE, native_fwht
+
+        if HAS_NATIVE:
+            return native_fwht(xf, normalize=normalize)
     if (dim & (dim - 1)) == 0:
         return _fwht_pow2(xf, backend, normalize)
 
@@ -262,6 +267,11 @@ def block2_rotate(x: Any, cos_theta: Any, sin_theta: Any) -> Any:
     pairs = dim // 2
     if pairs == 0:
         return xf
+    if backend == "numpy" and xf.size >= 1024:
+        from ._native import HAS_NATIVE, native_block2_rotate
+
+        if HAS_NATIVE:
+            return native_block2_rotate(xf, c, s)
 
     even_len = 2 * pairs
     evens = xf[..., 0:even_len:2]

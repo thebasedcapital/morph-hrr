@@ -168,3 +168,23 @@ class QFHRRCodec:
         if backend == "numpy":
             return vec
         return from_numpy(vec, backend, dtype="float32")
+
+    def similarity_packed(self, query_phases: Any, packed_db: np.ndarray) -> np.ndarray:
+        """Compute cosine similarities between ``query_phases (dim,)`` and a 4-bit packed matrix ``(N, dim//2)``."""
+        if self.bits != 4:
+            raise ValueError("similarity_packed requires bits == 4")
+        qp = (np.asarray(query_phases, dtype=np.uint8) & self.mask).reshape(-1)
+        db = np.asarray(packed_db, dtype=np.uint8)
+        if db.ndim != 2:
+            raise ValueError(f"packed_db must be 2D, got {db.shape}")
+        if db.shape[0] == 0:
+            return np.zeros((0,), dtype=np.float32)
+        from ._native import HAS_NATIVE, native_qfhr4_batch_sim
+
+        if HAS_NATIVE:
+            return native_qfhr4_batch_sim(qp, db, self.cos_lut, dim=self.dim)
+        lo = db & 0x0F
+        hi = (db >> 4) & 0x0F
+        unpacked = np.stack((lo, hi), axis=-1).reshape(db.shape[0], -1)[:, : self.dim]
+        diff = (qp[None, :] - unpacked) & self.mask
+        return np.mean(self.cos_lut[diff], axis=-1).astype(np.float32)

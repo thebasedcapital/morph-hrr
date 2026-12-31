@@ -445,7 +445,7 @@
         "exact_matches": 56,
         "accuracy": 1.0,
         "total_tokens": 938,
-        "elapsed_sec": 6.3764,
+        "elapsed_sec": 1.2414,
         "failures": []
       },
       "float16": {
@@ -453,34 +453,34 @@
         "exact_matches": 56,
         "accuracy": 1.0,
         "total_tokens": 938,
-        "elapsed_sec": 3.4847,
+        "elapsed_sec": 1.792,
         "failures": []
       }
     },
     "throughput": {
       "legacy_v011": {
-        "cold_words_per_sec": 614.9,
-        "warm_words_per_sec": 675.9
+        "cold_words_per_sec": 433.3,
+        "warm_words_per_sec": 361.5
       },
       "osc": {
-        "cold_words_per_sec": 17427.9,
-        "warm_words_per_sec": 661655.1
+        "cold_words_per_sec": 51181.9,
+        "warm_words_per_sec": 753795.6
       },
       "hrr": {
-        "cold_words_per_sec": 10961.0,
-        "warm_words_per_sec": 879593.0
+        "cold_words_per_sec": 10940.5,
+        "warm_words_per_sec": 854474.5
       },
       "ghrr": {
-        "cold_words_per_sec": 17629.0,
-        "warm_words_per_sec": 886356.3
+        "cold_words_per_sec": 17403.0,
+        "warm_words_per_sec": 886608.1
       },
       "qfhr": {
-        "cold_words_per_sec": 21432.4,
-        "warm_words_per_sec": 910144.2
+        "cold_words_per_sec": 20816.2,
+        "warm_words_per_sec": 884756.9
       },
       "osc_encode_tokens": 227,
-      "osc_cold_encode_tok_per_sec": 3049.5,
-      "osc_decode_tok_per_sec": 271.1
+      "osc_cold_encode_tok_per_sec": 10243.1,
+      "osc_decode_tok_per_sec": 480.6
     },
     "memory_bytes_per_token": {
       "float32": 8192,
@@ -1050,27 +1050,27 @@
         "memory_kb": 16488.0,
         "morph_family_recall_at_5": 0.825,
         "morph_family_root_unbind_recall_at_5": 0.9833,
-        "typo_top1_acc": 0.84,
-        "typo_top5_acc": 0.96,
-        "code_ident_top1_acc": 0.8,
+        "typo_top1_acc": 0.76,
+        "typo_top5_acc": 0.92,
+        "code_ident_top1_acc": 0.8125,
         "code_ident_top5_acc": 1.0,
         "analogy_top1_acc": 0.95,
         "analogy_top5_acc": 1.0,
-        "latency_p50_ms": 1.331,
-        "latency_p95_ms": 2.741
+        "latency_p50_ms": 1.992,
+        "latency_p95_ms": 21.765
       },
       "morph_index_4bit_qfhr": {
         "memory_kb": 2061.0,
         "morph_family_recall_at_5": 0.825,
         "morph_family_root_unbind_recall_at_5": 0.9833,
-        "typo_top1_acc": 0.84,
-        "typo_top5_acc": 0.96,
-        "code_ident_top1_acc": 0.775,
+        "typo_top1_acc": 0.72,
+        "typo_top5_acc": 0.92,
+        "code_ident_top1_acc": 0.8375,
         "code_ident_top5_acc": 1.0,
         "analogy_top1_acc": 0.95,
         "analogy_top5_acc": 1.0,
-        "latency_p50_ms": 12.774,
-        "latency_p95_ms": 14.587,
+        "latency_p50_ms": 0.97,
+        "latency_p95_ms": 3.301,
         "compression_vs_float32": 8.0
       },
       "legacy_v011_index": {
@@ -1083,8 +1083,8 @@
         "code_ident_top5_acc": 0.0,
         "analogy_top1_acc": 1.0,
         "analogy_top5_acc": 1.0,
-        "latency_p50_ms": 0.682,
-        "latency_p95_ms": 1.166
+        "latency_p50_ms": 0.671,
+        "latency_p95_ms": 1.222
       },
       "char_3gram_tfidf": {
         "memory_kb": 10409.66,
@@ -1096,8 +1096,8 @@
         "code_ident_top5_acc": 0.5125,
         "analogy_top1_acc": 0.0,
         "analogy_top5_acc": 0.0,
-        "latency_p50_ms": 0.224,
-        "latency_p95_ms": 0.259
+        "latency_p50_ms": 0.225,
+        "latency_p95_ms": 0.32
       }
     }
   },

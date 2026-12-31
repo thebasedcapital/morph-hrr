@@ -1,0 +1,1461 @@
+{
+  "device_info": {
+    "cuda_available": true,
+    "gpu_free_gb": 0.657,
+    "gpu_total_gb": 8.155,
+    "selected_device": "cpu",
+    "cpu_threads": 8
+  },
+  "experiment_a_sanity_and_baseline": {
+    "tokenizer_vocab_size": 49152,
+    "tokenizer_merges_count": 48900,
+    "tokenizer_roundtrip_passed": true,
+    "rope_theta_verification": {
+      "rope_theta_10000_ppl": 39.3233,
+      "rope_theta_100000_ppl": 37.5537
+    },
+    "greedy_generation": {
+      "The capital of France is": {
+        "continuation": " the capital of the country.\n\nThe capital of France is the capital of",
+        "full_text": "The capital of France is the capital of the country.\n\nThe capital of France is the capital of",
+        "top5_next_tokens": [
+          [
+            "\u0120the",
+            14.023
+          ],
+          [
+            "\u0120Paris",
+            12.997
+          ],
+          [
+            "\u0120located",
+            12.747
+          ],
+          [
+            "\u0120called",
+            12.237
+          ],
+          [
+            "\u0120a",
+            12.125
+          ]
+        ]
+      },
+      "France is a country in Western Europe. The capital of France is": {
+        "continuation": " Paris. The country is bordered by Germany to the north, Belgium to the east",
+        "full_text": "France is a country in Western Europe. The capital of France is Paris. The country is bordered by Germany to the north, Belgium to the east",
+        "top5_next_tokens": [
+          [
+            "\u0120Paris",
+            13.939
+          ],
+          [
+            "\u0120the",
+            10.374
+          ],
+          [
+            "\u0120St",
+            9.378
+          ],
+          [
+            "\u0120called",
+            9.289
+          ],
+          [
+            "\u0120Lou",
+            9.089
+          ]
+        ]
+      },
+      "def fibonacci(n):": {
+        "continuation": "\n    if n == 0:\n        return 0\n    elif n == ",
+        "full_text": "def fibonacci(n):\n    if n == 0:\n        return 0\n    elif n == ",
+        "top5_next_tokens": [
+          [
+            "\u010a\u0120\u0120\u0120",
+            32.071
+          ],
+          [
+            "\u010a",
+            30.116
+          ],
+          [
+            "\u010d\u010a\u0120\u0120\u0120",
+            29.948
+          ],
+          [
+            "\u010a\u0120\u0120\u0120\u0120\u0120\u0120\u0120",
+            29.461
+          ],
+          [
+            "\u010a\u0120",
+            28.681
+          ]
+        ]
+      }
+    },
+    "corpus_passages": 24,
+    "corpus_total_tokens": 1487,
+    "baseline_bf16_mb": 54.0,
+    "baseline_metrics": {
+      "n_predicted_tokens": 1463,
+      "mean_nll": 1.8916,
+      "perplexity": 6.6298,
+      "input_tail_tokens": 431,
+      "input_tail_fraction": 0.2946,
+      "target_tail_tokens": 420,
+      "target_tail_fraction": 0.2871,
+      "top1_agreement": 1.0,
+      "mean_kl_vs_baseline": 0.0,
+      "tail_input_metrics": {
+        "n_positions": 431,
+        "mean_nll": 2.2195,
+        "perplexity": 9.203,
+        "top1_agreement": 1.0,
+        "mean_kl_vs_baseline": 0.0
+      },
+      "tail_target_metrics": {
+        "n_positions": 420,
+        "mean_nll": 3.7173,
+        "perplexity": 41.155,
+        "top1_agreement": 1.0,
+        "mean_kl_vs_baseline": 0.0
+      }
+    },
+    "baseline_domain_perplexities": {
+      "english": 37.7597,
+      "science": 9.2033,
+      "history": 15.5641,
+      "code": 2.2217
+    },
+    "baseline_eval_sec": 2.35
+  },
+  "experiment_b_embedding_compression_ppl": {
+    "keep_top_k": 4096,
+    "bridge_fit_sec": {
+      "ridge": 10.21,
+      "mlp": 14.97
+    },
+    "baseline_uncompressed": {
+      "size_mb_bf16": 54.0,
+      "compression_ratio_vs_bf16": 1.0,
+      "input_only": {
+        "n_predicted_tokens": 1463,
+        "mean_nll": 1.8916,
+        "perplexity": 6.6298,
+        "input_tail_tokens": 431,
+        "input_tail_fraction": 0.2946,
+        "target_tail_tokens": 420,
+        "target_tail_fraction": 0.2871,
+        "top1_agreement": 1.0,
+        "mean_kl_vs_baseline": 0.0,
+        "tail_input_metrics": {
+          "n_positions": 431,
+          "mean_nll": 2.2195,
+          "perplexity": 9.203,
+          "top1_agreement": 1.0,
+          "mean_kl_vs_baseline": 0.0
+        },
+        "tail_target_metrics": {
+          "n_positions": 420,
+          "mean_nll": 3.7173,
+          "perplexity": 41.155,
+          "top1_agreement": 1.0,
+          "mean_kl_vs_baseline": 0.0
+        }
+      }
+    },
+    "variants": {
+      "ridge_rank0": {
+        "tail_cosine_mean": 0.726,
+        "zeroshot": {
+          "compressed_mb": 6.75,
+          "compression_ratio_vs_bf16": 8.0,
+          "compression_ratio_vs_fp32": 16.0,
+          "compressed_input_exact_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 4.0432,
+            "perplexity": 57.0084,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.5072,
+            "mean_kl_vs_baseline": 1.9132,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 5.8083,
+              "perplexity": 333.0522,
+              "top1_agreement": 0.2784,
+              "mean_kl_vs_baseline": 3.3497
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 7.5558,
+              "perplexity": 1911.8169,
+              "top1_agreement": 0.2762,
+              "mean_kl_vs_baseline": 3.032
+            }
+          },
+          "tied_compressed_input_and_lm_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 5.2226,
+            "perplexity": 185.4182,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.4853,
+            "mean_kl_vs_baseline": 2.9689,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 6.6707,
+              "perplexity": 788.9221,
+              "top1_agreement": 0.2761,
+              "mean_kl_vs_baseline": 4.0253
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 12.0659,
+              "perplexity": 173835.8912,
+              "top1_agreement": 0.1976,
+              "mean_kl_vs_baseline": 5.9329
+            }
+          }
+        },
+        "kl_calibrated": {
+          "calibration_sec": 32.21,
+          "calibration_kl": {
+            "initial_kl": 3.1948,
+            "final_kl": 2.0321
+          },
+          "compressed_mb": 6.79,
+          "compression_ratio_vs_bf16": 7.96,
+          "compression_ratio_vs_fp32": 15.91,
+          "compressed_input_exact_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 3.8427,
+            "perplexity": 46.6503,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.5448,
+            "mean_kl_vs_baseline": 1.7616,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 5.6764,
+              "perplexity": 291.9097,
+              "top1_agreement": 0.29,
+              "mean_kl_vs_baseline": 3.3005
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 7.3495,
+              "perplexity": 1555.4083,
+              "top1_agreement": 0.2929,
+              "mean_kl_vs_baseline": 2.8621
+            }
+          },
+          "tied_compressed_input_and_lm_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 5.2311,
+            "perplexity": 186.9902,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.5181,
+            "mean_kl_vs_baseline": 3.0909,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 6.7455,
+              "perplexity": 850.1832,
+              "top1_agreement": 0.2877,
+              "mean_kl_vs_baseline": 4.3356
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 10.9166,
+              "perplexity": 55085.6499,
+              "top1_agreement": 0.2071,
+              "mean_kl_vs_baseline": 5.6172
+            }
+          }
+        }
+      },
+      "ridge_int8_svd_rank32": {
+        "tail_cosine_mean": 0.7758,
+        "zeroshot": {
+          "compressed_mb": 8.25,
+          "compression_ratio_vs_bf16": 6.55,
+          "compression_ratio_vs_fp32": 13.1,
+          "compressed_input_exact_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 4.1718,
+            "perplexity": 64.8298,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.501,
+            "mean_kl_vs_baseline": 2.0316,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 6.1004,
+              "perplexity": 446.0424,
+              "top1_agreement": 0.2622,
+              "mean_kl_vs_baseline": 3.6315
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 7.7552,
+              "perplexity": 2333.7115,
+              "top1_agreement": 0.269,
+              "mean_kl_vs_baseline": 3.2311
+            }
+          },
+          "tied_compressed_input_and_lm_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 5.1023,
+            "perplexity": 164.4008,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.4792,
+            "mean_kl_vs_baseline": 2.8761,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 6.6635,
+              "perplexity": 783.2789,
+              "top1_agreement": 0.2599,
+              "mean_kl_vs_baseline": 4.0591
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 11.407,
+              "perplexity": 89951.1907,
+              "top1_agreement": 0.2,
+              "mean_kl_vs_baseline": 5.5804
+            }
+          }
+        },
+        "kl_calibrated": {
+          "calibration_sec": 31.91,
+          "calibration_kl": {
+            "initial_kl": 3.6253,
+            "final_kl": 1.8585
+          },
+          "compressed_mb": 8.28,
+          "compression_ratio_vs_bf16": 6.52,
+          "compression_ratio_vs_fp32": 13.04,
+          "compressed_input_exact_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 3.6679,
+            "perplexity": 39.1699,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.5502,
+            "mean_kl_vs_baseline": 1.5885,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 5.3326,
+              "perplexity": 206.9759,
+              "top1_agreement": 0.2993,
+              "mean_kl_vs_baseline": 2.9634
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 7.0272,
+              "perplexity": 1126.8733,
+              "top1_agreement": 0.3119,
+              "mean_kl_vs_baseline": 2.5959
+            }
+          },
+          "tied_compressed_input_and_lm_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 4.8472,
+            "perplexity": 127.3859,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.512,
+            "mean_kl_vs_baseline": 2.6671,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 6.1869,
+              "perplexity": 486.3587,
+              "top1_agreement": 0.2947,
+              "mean_kl_vs_baseline": 3.6867
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 10.7667,
+              "perplexity": 47415.2025,
+              "top1_agreement": 0.2095,
+              "mean_kl_vs_baseline": 5.1547
+            }
+          }
+        }
+      },
+      "mlp_rank0": {
+        "tail_cosine_mean": 0.7843,
+        "zeroshot": {
+          "compressed_mb": 11.89,
+          "compression_ratio_vs_bf16": 4.54,
+          "compression_ratio_vs_fp32": 9.09,
+          "compressed_input_exact_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 3.172,
+            "perplexity": 23.8556,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.6446,
+            "mean_kl_vs_baseline": 1.1103,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 4.6022,
+              "perplexity": 99.6987,
+              "top1_agreement": 0.4223,
+              "mean_kl_vs_baseline": 2.2029
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 6.1879,
+              "perplexity": 486.8451,
+              "top1_agreement": 0.4143,
+              "mean_kl_vs_baseline": 1.9161
+            }
+          },
+          "tied_compressed_input_and_lm_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 10.8421,
+            "perplexity": 51128.046,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.0725,
+            "mean_kl_vs_baseline": 8.8607,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 14.2889,
+              "perplexity": 1605378.0843,
+              "top1_agreement": 0.007,
+              "mean_kl_vs_baseline": 12.0333
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 13.4032,
+              "perplexity": 662085.8104,
+              "top1_agreement": 0.0143,
+              "mean_kl_vs_baseline": 9.6258
+            }
+          }
+        },
+        "kl_calibrated": {
+          "calibration_sec": 31.2,
+          "calibration_kl": {
+            "initial_kl": 1.9953,
+            "final_kl": 0.6067
+          },
+          "compressed_mb": 11.92,
+          "compression_ratio_vs_bf16": 4.53,
+          "compression_ratio_vs_fp32": 9.06,
+          "compressed_input_exact_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 2.9241,
+            "perplexity": 18.6184,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.6815,
+            "mean_kl_vs_baseline": 0.903,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 4.2386,
+              "perplexity": 69.3129,
+              "top1_agreement": 0.4571,
+              "mean_kl_vs_baseline": 1.9019
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 5.6818,
+              "perplexity": 293.4806,
+              "top1_agreement": 0.4714,
+              "mean_kl_vs_baseline": 1.4846
+            }
+          },
+          "tied_compressed_input_and_lm_head": {
+            "n_predicted_tokens": 1463,
+            "mean_nll": 9.5934,
+            "perplexity": 14668.1557,
+            "input_tail_tokens": 431,
+            "input_tail_fraction": 0.2946,
+            "target_tail_tokens": 420,
+            "target_tail_fraction": 0.2871,
+            "top1_agreement": 0.0984,
+            "mean_kl_vs_baseline": 7.5905,
+            "tail_input_metrics": {
+              "n_positions": 431,
+              "mean_nll": 12.6265,
+              "perplexity": 304514.5628,
+              "top1_agreement": 0.0186,
+              "mean_kl_vs_baseline": 10.3579
+            },
+            "tail_target_metrics": {
+              "n_positions": 420,
+              "mean_nll": 12.4079,
+              "perplexity": 244730.1125,
+              "top1_agreement": 0.0262,
+              "mean_kl_vs_baseline": 8.2572
+            }
+          }
+        }
+      }
+    }
+  },
+  "experiment_c_live_oov_injection": {
+    "n_cases": 18,
+    "injector_init_sec": 1.55,
+    "summary": {
+      "clean_oracle": {
+        "mean_log_prob": -3.2374,
+        "mean_oracle_top1_log_prob": -1.6269,
+        "top1_cont_acc": 0.3889,
+        "top5_cont_acc": 0.6111
+      },
+      "bpe_shattered_corrupt": {
+        "mean_token_count": 9.22,
+        "total_tokens": 166,
+        "mean_log_prob": -3.2684,
+        "mean_oracle_top1_log_prob": -1.9911,
+        "top1_cont_acc": 0.3333,
+        "top5_cont_acc": 0.6667,
+        "top1_agreement_with_clean": 0.7778,
+        "mean_kl_vs_clean": 0.1999
+      },
+      "live_oov_injector": {
+        "mean_token_count": 7.17,
+        "total_tokens": 129,
+        "total_tokens_saved": 37,
+        "token_reduction_pct": 22.29,
+        "mean_log_prob": -3.2875,
+        "mean_log_prob_gain_vs_shattered": -0.0191,
+        "mean_oracle_top1_log_prob": -1.6695,
+        "mean_oracle_top1_gain_vs_shattered": 0.3216,
+        "cases_improved_oracle_top1_lp": 14,
+        "cases_improved_log_prob": 13,
+        "top1_cont_acc": 0.3889,
+        "top5_cont_acc": 0.6111,
+        "top1_agreement_with_clean": 0.9444,
+        "mean_kl_vs_clean": 0.0295
+      }
+    },
+    "cases": [
+      {
+        "clean_prompt": "The cat was running quickly across the",
+        "corrupt_prompt": "The cat was runnnning quickly across the",
+        "target_word": "runnnning",
+        "continuation_token": "\u0120street",
+        "bpe_tokens": 9,
+        "injected_tokens": 7,
+        "tokens_saved": 2,
+        "injected_spans": [
+          {
+            "chunk": " runnnning",
+            "original_bpe_pieces": [
+              "\u0120run",
+              "nn",
+              "ning"
+            ],
+            "original_token_count": 3,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "runnnn",
+              "ing"
+            ],
+            "matched_word": "running",
+            "holo_sim": 0.8536,
+            "edit_distance": 2
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -3.1636,
+          "bpe_shattered": -3.5793,
+          "live_oov_injector": -3.1589,
+          "gain_over_shattered": 0.4204
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -2.3197,
+          "bpe_shattered": -2.6418,
+          "live_oov_injector": -2.3084,
+          "gain_over_shattered": 0.3335
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.1728,
+          "live_oov_injector": 0.0
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120room",
+          "bpe_shattered": "\u0120floor",
+          "live_oov_injector": "\u0120room"
+        }
+      },
+      {
+        "clean_prompt": "She felt very unhappy after losing her",
+        "corrupt_prompt": "She felt very unhapppy after losing her",
+        "target_word": "unhapppy",
+        "continuation_token": "\u0120job",
+        "bpe_tokens": 9,
+        "injected_tokens": 7,
+        "tokens_saved": 2,
+        "injected_spans": [
+          {
+            "chunk": " unhapppy",
+            "original_bpe_pieces": [
+              "\u0120unh",
+              "app",
+              "py"
+            ],
+            "original_token_count": 3,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "un",
+              "happpy",
+              ""
+            ],
+            "matched_word": "unhappy",
+            "holo_sim": 0.9496,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -2.221,
+          "bpe_shattered": -2.3017,
+          "live_oov_injector": -2.211,
+          "gain_over_shattered": 0.0908
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -2.221,
+          "bpe_shattered": -2.3017,
+          "live_oov_injector": -2.211,
+          "gain_over_shattered": 0.0908
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0943,
+          "live_oov_injector": 0.0001
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120job",
+          "bpe_shattered": "\u0120job",
+          "live_oov_injector": "\u0120job"
+        }
+      },
+      {
+        "clean_prompt": "The computer was disconnected from the",
+        "corrupt_prompt": "The computer was disconectted from the",
+        "target_word": "disconectted",
+        "continuation_token": "\u0120internet",
+        "bpe_tokens": 9,
+        "injected_tokens": 6,
+        "tokens_saved": 3,
+        "injected_spans": [
+          {
+            "chunk": " disconectted",
+            "original_bpe_pieces": [
+              "\u0120dis",
+              "con",
+              "ect",
+              "ted"
+            ],
+            "original_token_count": 4,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "disco",
+              "nectt",
+              "ed"
+            ],
+            "matched_word": "disconnected",
+            "holo_sim": 0.8457,
+            "edit_distance": 2
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -3.3566,
+          "bpe_shattered": -4.7195,
+          "live_oov_injector": -3.2825,
+          "gain_over_shattered": 1.437
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -2.3361,
+          "bpe_shattered": -3.9926,
+          "live_oov_injector": -2.299,
+          "gain_over_shattered": 1.6935
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.3104,
+          "live_oov_injector": 0.0013
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120network",
+          "bpe_shattered": "\u0120main",
+          "live_oov_injector": "\u0120network"
+        }
+      },
+      {
+        "clean_prompt": "The engineer connected the new sensor to the",
+        "corrupt_prompt": "The engineer connectted the new sensor to the",
+        "target_word": "connectted",
+        "continuation_token": "\u0120computer",
+        "bpe_tokens": 9,
+        "injected_tokens": 8,
+        "tokens_saved": 1,
+        "injected_spans": [
+          {
+            "chunk": " connectted",
+            "original_bpe_pieces": [
+              "\u0120connect",
+              "ted"
+            ],
+            "original_token_count": 2,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "connectt",
+              "ed"
+            ],
+            "matched_word": "connected",
+            "holo_sim": 0.912,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -3.4195,
+          "bpe_shattered": -3.5247,
+          "live_oov_injector": -3.4439,
+          "gain_over_shattered": 0.0809
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -3.2104,
+          "bpe_shattered": -2.8563,
+          "live_oov_injector": -3.2199,
+          "gain_over_shattered": -0.3635
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0507,
+          "live_oov_injector": 0.0001
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120existing",
+          "bpe_shattered": "\u0120existing",
+          "live_oov_injector": "\u0120existing"
+        }
+      },
+      {
+        "clean_prompt": "Gradient descent optimization reduces the training",
+        "corrupt_prompt": "Gradient descent optimizaton reduces the training",
+        "target_word": "optimizaton",
+        "continuation_token": "\u0120error",
+        "bpe_tokens": 9,
+        "injected_tokens": 7,
+        "tokens_saved": 2,
+        "injected_spans": [
+          {
+            "chunk": " optimizaton",
+            "original_bpe_pieces": [
+              "\u0120optim",
+              "iz",
+              "aton"
+            ],
+            "original_token_count": 3,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "optimizaton",
+              ""
+            ],
+            "matched_word": "optimization",
+            "holo_sim": 0.8527,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -0.939,
+          "bpe_shattered": -1.1548,
+          "live_oov_injector": -0.9338,
+          "gain_over_shattered": 0.2211
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -0.939,
+          "bpe_shattered": -1.1548,
+          "live_oov_injector": -0.9338,
+          "gain_over_shattered": 0.2211
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.1254,
+          "live_oov_injector": 0.0001
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120error",
+          "bpe_shattered": "\u0120error",
+          "live_oov_injector": "\u0120error"
+        }
+      },
+      {
+        "clean_prompt": "The students walked onto the university",
+        "corrupt_prompt": "The students walked onto the univeristy",
+        "target_word": "univeristy",
+        "continuation_token": "\u0120campus",
+        "bpe_tokens": 9,
+        "injected_tokens": 6,
+        "tokens_saved": 3,
+        "injected_spans": [
+          {
+            "chunk": " univeristy",
+            "original_bpe_pieces": [
+              "\u0120un",
+              "iver",
+              "ist",
+              "y"
+            ],
+            "original_token_count": 4,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "un",
+              "iveri",
+              "sty"
+            ],
+            "matched_word": "university",
+            "holo_sim": 0.7133,
+            "edit_distance": 2
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -1.3898,
+          "bpe_shattered": -1.82,
+          "live_oov_injector": -1.4447,
+          "gain_over_shattered": 0.3753
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.3898,
+          "bpe_shattered": -1.82,
+          "live_oov_injector": -1.4447,
+          "gain_over_shattered": 0.3753
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.155,
+          "live_oov_injector": 0.0008
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120campus",
+          "bpe_shattered": "\u0120campus",
+          "live_oov_injector": "\u0120campus"
+        }
+      },
+      {
+        "clean_prompt": "Python is a popular programming language for",
+        "corrupt_prompt": "Python is a popular programming langauge for",
+        "target_word": "langauge",
+        "continuation_token": "\u0120data",
+        "bpe_tokens": 9,
+        "injected_tokens": 7,
+        "tokens_saved": 2,
+        "injected_spans": [
+          {
+            "chunk": " langauge",
+            "original_bpe_pieces": [
+              "\u0120lang",
+              "au",
+              "ge"
+            ],
+            "original_token_count": 3,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "langauge",
+              ""
+            ],
+            "matched_word": "language",
+            "holo_sim": 0.6421,
+            "edit_distance": 2
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -3.4674,
+          "bpe_shattered": -3.4864,
+          "live_oov_injector": -3.4641,
+          "gain_over_shattered": 0.0223
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.6337,
+          "bpe_shattered": -2.1642,
+          "live_oov_injector": -1.6208,
+          "gain_over_shattered": 0.5434
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0988,
+          "live_oov_injector": 0.0001
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120building",
+          "bpe_shattered": "\u0120building",
+          "live_oov_injector": "\u0120building"
+        }
+      },
+      {
+        "clean_prompt": "The nurse brought medicine into the hospital",
+        "corrupt_prompt": "The nurse brought medicine into the hospittal",
+        "target_word": "hospittal",
+        "continuation_token": "\u0120room",
+        "bpe_tokens": 9,
+        "injected_tokens": 7,
+        "tokens_saved": 2,
+        "injected_spans": [
+          {
+            "chunk": " hospittal",
+            "original_bpe_pieces": [
+              "\u0120hosp",
+              "itt",
+              "al"
+            ],
+            "original_token_count": 3,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "hospit",
+              "al"
+            ],
+            "matched_word": "hospital",
+            "holo_sim": 0.8891,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -1.3617,
+          "bpe_shattered": -1.1347,
+          "live_oov_injector": -1.3416,
+          "gain_over_shattered": -0.2069
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.3617,
+          "bpe_shattered": -1.1347,
+          "live_oov_injector": -1.3416,
+          "gain_over_shattered": -0.2069
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.1383,
+          "live_oov_injector": 0.0003
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120room",
+          "bpe_shattered": "\u0120room",
+          "live_oov_injector": "\u0120room"
+        }
+      },
+      {
+        "clean_prompt": "The baker melted dark chocolate in a",
+        "corrupt_prompt": "The baker melted dark choccolate in a",
+        "target_word": "choccolate",
+        "continuation_token": "\u0120bowl",
+        "bpe_tokens": 10,
+        "injected_tokens": 7,
+        "tokens_saved": 3,
+        "injected_spans": [
+          {
+            "chunk": " choccolate",
+            "original_bpe_pieces": [
+              "\u0120ch",
+              "oc",
+              "col",
+              "ate"
+            ],
+            "original_token_count": 4,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "choccol",
+              "ate"
+            ],
+            "matched_word": "chocolate",
+            "holo_sim": 0.908,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -2.7535,
+          "bpe_shattered": -2.83,
+          "live_oov_injector": -2.7558,
+          "gain_over_shattered": 0.0742
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.9821,
+          "bpe_shattered": -2.3002,
+          "live_oov_injector": -1.9765,
+          "gain_over_shattered": 0.3237
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.2067,
+          "live_oov_injector": 0.0002
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120pan",
+          "bpe_shattered": "\u0120pan",
+          "live_oov_injector": "\u0120pan"
+        }
+      },
+      {
+        "clean_prompt": "The thermometer measures the water temperature in",
+        "corrupt_prompt": "The thermometer measures the water temperatuer in",
+        "target_word": "temperatuer",
+        "continuation_token": "\u0120degrees",
+        "bpe_tokens": 9,
+        "injected_tokens": 7,
+        "tokens_saved": 2,
+        "injected_spans": [
+          {
+            "chunk": " temperatuer",
+            "original_bpe_pieces": [
+              "\u0120temper",
+              "at",
+              "uer"
+            ],
+            "original_token_count": 3,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "temperatu",
+              "er"
+            ],
+            "matched_word": "temperature",
+            "holo_sim": 0.7756,
+            "edit_distance": 2
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -1.1141,
+          "bpe_shattered": -1.3959,
+          "live_oov_injector": -1.12,
+          "gain_over_shattered": 0.276
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.1141,
+          "bpe_shattered": -1.3959,
+          "live_oov_injector": -1.12,
+          "gain_over_shattered": 0.276
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.1752,
+          "live_oov_injector": 0.0001
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120degrees",
+          "bpe_shattered": "\u0120degrees",
+          "live_oov_injector": "\u0120degrees"
+        }
+      },
+      {
+        "clean_prompt": "Parliament passed a new government",
+        "corrupt_prompt": "Parliament passed a new govvernment",
+        "target_word": "govvernment",
+        "continuation_token": "\u0120bill",
+        "bpe_tokens": 9,
+        "injected_tokens": 6,
+        "tokens_saved": 3,
+        "injected_spans": [
+          {
+            "chunk": " govvernment",
+            "original_bpe_pieces": [
+              "\u0120go",
+              "v",
+              "vern",
+              "ment"
+            ],
+            "original_token_count": 4,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "govvern",
+              "ment"
+            ],
+            "matched_word": "government",
+            "holo_sim": 0.9074,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -4.081,
+          "bpe_shattered": -1.6106,
+          "live_oov_injector": -3.9592,
+          "gain_over_shattered": -2.3486
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.0626,
+          "bpe_shattered": -2.829,
+          "live_oov_injector": -1.0799,
+          "gain_over_shattered": 1.749
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 1.3886,
+          "live_oov_injector": 0.0008
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120in",
+          "bpe_shattered": "\u0120act",
+          "live_oov_injector": "\u0120in"
+        }
+      },
+      {
+        "clean_prompt": "These two algorithms produce completely different",
+        "corrupt_prompt": "These two algorithms produce completely diffrent",
+        "target_word": "diffrent",
+        "continuation_token": "\u0120results",
+        "bpe_tokens": 7,
+        "injected_tokens": 6,
+        "tokens_saved": 1,
+        "injected_spans": [
+          {
+            "chunk": " diffrent",
+            "original_bpe_pieces": [
+              "\u0120diff",
+              "rent"
+            ],
+            "original_token_count": 2,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "diffr",
+              "ent"
+            ],
+            "matched_word": "different",
+            "holo_sim": 0.8019,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -0.9789,
+          "bpe_shattered": -1.0198,
+          "live_oov_injector": -0.9777,
+          "gain_over_shattered": 0.0421
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -0.9789,
+          "bpe_shattered": -1.0198,
+          "live_oov_injector": -0.9777,
+          "gain_over_shattered": 0.0421
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0782,
+          "live_oov_injector": 0.0001
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120results",
+          "bpe_shattered": "\u0120results",
+          "live_oov_injector": "\u0120results"
+        }
+      },
+      {
+        "clean_prompt": "The children borrowed books from the library",
+        "corrupt_prompt": "The children borrowed books from the libraryy",
+        "target_word": "libraryy",
+        "continuation_token": "\u0120yesterday",
+        "bpe_tokens": 8,
+        "injected_tokens": 7,
+        "tokens_saved": 1,
+        "injected_spans": [
+          {
+            "chunk": " libraryy",
+            "original_bpe_pieces": [
+              "\u0120library",
+              "y"
+            ],
+            "original_token_count": 2,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "libraryy",
+              ""
+            ],
+            "matched_word": "library",
+            "holo_sim": 0.8748,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -10.2243,
+          "bpe_shattered": -9.5519,
+          "live_oov_injector": -10.2097,
+          "gain_over_shattered": -0.6578
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.2271,
+          "bpe_shattered": -1.5621,
+          "live_oov_injector": -1.2246,
+          "gain_over_shattered": 0.3375
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.1749,
+          "live_oov_injector": 0.0001
+        },
+        "top1_predictions": {
+          "clean_oracle": ",",
+          "bpe_shattered": ",",
+          "live_oov_injector": ","
+        }
+      },
+      {
+        "clean_prompt": "Calculus is an important branch of mathematics",
+        "corrupt_prompt": "Calculus is an important branch of mathematicss",
+        "target_word": "mathematicss",
+        "continuation_token": "\u0120that",
+        "bpe_tokens": 9,
+        "injected_tokens": 8,
+        "tokens_saved": 1,
+        "injected_spans": [
+          {
+            "chunk": " mathematicss",
+            "original_bpe_pieces": [
+              "\u0120mathematics",
+              "s"
+            ],
+            "original_token_count": 2,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "mathemat",
+              "icss"
+            ],
+            "matched_word": "mathematics",
+            "holo_sim": 0.9282,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -1.2059,
+          "bpe_shattered": -2.1994,
+          "live_oov_injector": -1.2175,
+          "gain_over_shattered": 0.9819
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.2059,
+          "bpe_shattered": -2.1994,
+          "live_oov_injector": -1.2175,
+          "gain_over_shattered": 0.9819
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.3545,
+          "live_oov_injector": 0.0002
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120that",
+          "bpe_shattered": ".",
+          "live_oov_injector": "\u0120that"
+        }
+      },
+      {
+        "clean_prompt": "At the zoo, the grey elephant raised its",
+        "corrupt_prompt": "At the zoo, the grey elephantt raised its",
+        "target_word": "elephantt",
+        "continuation_token": "\u0120trunk",
+        "bpe_tokens": 10,
+        "injected_tokens": 9,
+        "tokens_saved": 1,
+        "injected_spans": [
+          {
+            "chunk": " elephantt",
+            "original_bpe_pieces": [
+              "\u0120elephant",
+              "t"
+            ],
+            "original_token_count": 2,
+            "method": "morph_hrr_recovery+synthesize_hybrid",
+            "segmented": [
+              "",
+              "elephantt",
+              ""
+            ],
+            "matched_word": "elephant",
+            "holo_sim": 0.8976,
+            "edit_distance": 1
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -1.3018,
+          "bpe_shattered": -1.5171,
+          "live_oov_injector": -1.3347,
+          "gain_over_shattered": 0.1824
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -0.8358,
+          "bpe_shattered": -1.0091,
+          "live_oov_injector": -0.8211,
+          "gain_over_shattered": 0.188
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0379,
+          "live_oov_injector": 0.0003
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120head",
+          "bpe_shattered": "\u0120head",
+          "live_oov_injector": "\u0120head"
+        }
+      },
+      {
+        "clean_prompt": "This custom Python object is unserializable in",
+        "corrupt_prompt": "This custom Python object is unserializable in",
+        "target_word": "unserializable",
+        "continuation_token": "\u0120JSON",
+        "bpe_tokens": 9,
+        "injected_tokens": 7,
+        "tokens_saved": 2,
+        "injected_spans": [
+          {
+            "chunk": " unserializable",
+            "original_bpe_pieces": [
+              "\u0120un",
+              "serial",
+              "izable"
+            ],
+            "original_token_count": 3,
+            "method": "direct_synthesize_hybrid",
+            "segmented": [
+              "un",
+              "serialize",
+              "able"
+            ],
+            "matched_word": null
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -6.1162,
+          "bpe_shattered": -6.1162,
+          "live_oov_injector": -7.5423,
+          "gain_over_shattered": -1.4261
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -0.7449,
+          "bpe_shattered": -0.7449,
+          "live_oov_injector": -1.2704,
+          "gain_over_shattered": -0.5254
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0,
+          "live_oov_injector": 0.1687
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120Python",
+          "bpe_shattered": "\u0120Python",
+          "live_oov_injector": "\u0120Python"
+        }
+      },
+      {
+        "clean_prompt": "After changing the weights, recomputing the",
+        "corrupt_prompt": "After changing the weights, recomputing the",
+        "target_word": "recomputing",
+        "continuation_token": "\u0120gradients",
+        "bpe_tokens": 10,
+        "injected_tokens": 7,
+        "tokens_saved": 3,
+        "injected_spans": [
+          {
+            "chunk": " recomputing",
+            "original_bpe_pieces": [
+              "\u0120rec",
+              "om",
+              "put",
+              "ing"
+            ],
+            "original_token_count": 4,
+            "method": "direct_synthesize_hybrid",
+            "segmented": [
+              "re",
+              "compute",
+              "ing"
+            ],
+            "matched_word": null
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -5.2323,
+          "bpe_shattered": -5.2323,
+          "live_oov_injector": -4.6886,
+          "gain_over_shattered": 0.5438
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -2.9776,
+          "bpe_shattered": -2.9776,
+          "live_oov_injector": -3.6031,
+          "gain_over_shattered": -0.6255
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0,
+          "live_oov_injector": 0.1383
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120model",
+          "bpe_shattered": "\u0120model",
+          "live_oov_injector": "\u0120weights"
+        }
+      },
+      {
+        "clean_prompt": "Because of the noise, the signal was unquantizable without",
+        "corrupt_prompt": "Because of the noise, the signal was unquantizble without",
+        "target_word": "unquantizble",
+        "continuation_token": "\u0120filtering",
+        "bpe_tokens": 13,
+        "injected_tokens": 10,
+        "tokens_saved": 3,
+        "injected_spans": [
+          {
+            "chunk": " unquantizble",
+            "original_bpe_pieces": [
+              "\u0120un",
+              "quant",
+              "iz",
+              "ble"
+            ],
+            "original_token_count": 4,
+            "method": "zeroshot_synthesize_hybrid",
+            "segmented": [
+              "un",
+              "quantizble",
+              ""
+            ],
+            "matched_word": null
+          }
+        ],
+        "log_prob": {
+          "clean_oracle": -5.9465,
+          "bpe_shattered": -5.6365,
+          "live_oov_injector": -6.0887,
+          "gain_over_shattered": -0.4522
+        },
+        "oracle_top1_log_prob": {
+          "clean_oracle": -1.7439,
+          "bpe_shattered": -1.7355,
+          "live_oov_injector": -1.3803,
+          "gain_over_shattered": 0.3551
+        },
+        "kl_vs_clean": {
+          "bpe_shattered": 0.0356,
+          "live_oov_injector": 0.2197
+        },
+        "top1_predictions": {
+          "clean_oracle": "\u0120the",
+          "bpe_shattered": "\u0120the",
+          "live_oov_injector": "\u0120the"
+        }
+      }
+    ]
+  },
+  "total_elapsed_sec": 232.0
+}

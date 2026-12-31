@@ -15,8 +15,16 @@
 - `src/morph_hrr/bridge.py` — Zero-dep GGUF & Safetensors loaders + `PretrainedEmbeddingBridge` (OOV synthesis & embedding table compression).
 - `src/morph_hrr/index.py` — Float32 and 4-bit packed `MorphIndex` (root/affix/typo/code/analogy search).
 - `src/morph_hrr/cli.py` — `morph-hrr` CLI (`segment`, `similarity`, `roundtrip`, `surgery`).
-- `tests/` — Full multi-backend test suite (`tests/run_tests.py`).
-- `benchmarks/` — Reproducible 4-benchmark suite (`benchmarks/run_all.py`, `benchmarks/results.json`).
+- `src/morph_hrr/_native.py` + `native/` — Zero-dep Rust AVX2/FMA SIMD `cdylib` (`./native/build.sh`).
+- `src/morph_hrr/resonator.py` — $O(N\log N)$ `KroneckerCodebook` & `NoiseInjectedResonator`.
+- `src/morph_hrr/hdram.py` — `HDRAMMemory`, `HolographicKVCache`, & `capacity_budget`.
+- `src/morph_hrr/multilingual.py` — `EntropySegmenter` & `MultilingualSegmenter`.
+- `src/morph_hrr/semantic_atlas.py` — Strictly-unitary `CliffordSemanticAtlas`.
+- `src/morph_hrr/schema.py` — Generalized multi-slot `OSCSchema` & `SchemaEncoder`.
+- `src/morph_hrr/llm_eval.py` — Pure-PyTorch 30-layer `SmolLM2Model`, `GGUFBpeTokenizer`, `MorphHRRCompressedEmbedLayer`, & `LiveOOVInjector`.
+- `lean/MorphHRRProofs.lean` — 33 pure-kernel Lean 4.37.1 machine-checked theorems.
+- `tests/` — Full 107-case multi-backend test suite (`tests/run_tests.py`).
+- `benchmarks/` — Reproducible benchmark suite (`benchmarks/run_all.py`, `benchmarks/bench_smollm2_forward_ppl.py`, `benchmarks/results.json`, `benchmarks/smollm2_forward_results.json`).
 
 ## Running Tests & Benchmarks
 ```bash

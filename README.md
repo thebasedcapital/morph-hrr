@@ -18,11 +18,11 @@ language: multilingual
 pipeline_tag: feature-extraction
 ---
 
-# morph-hrr v1.0
+# morph-hrr v1.1
 
-**A lossless, multi-backend compositional holographic morpheme tokenizer, pretrained LLM embedding bridge, and 4-bit algebraic vector index.**
+**A lossless, multi-backend compositional holographic morpheme tokenizer, native Rust SIMD engine, pretrained LLM bridge, long-context holographic KV-cache, and 4-bit algebraic vector index — with 33 pure-kernel Lean 4 formal proofs.**
 
-Runs on **NumPy (CPU)**, **PyTorch (CPU/CUDA/MPS)**, and **Apple MLX** — zero hard dependency on `mlx` or `torch`.
+Runs on **NumPy (CPU + optional Rust AVX2/SIMD native kernel)**, **PyTorch (CPU/CUDA/MPS)**, and **Apple MLX** — zero hard dependency on `mlx`, `torch`, or `rustc`.
 
 `morph-hrr` v1.0 upgrades classical Holographic Reduced Representations (Plate, 1995) with **2025–2026 VSA & high-dimensional math breakthroughs** to solve every major limitation of v0.1.1:
 
@@ -32,7 +32,12 @@ Runs on **NumPy (CPU)**, **PyTorch (CPU/CUDA/MPS)**, and **Apple MLX** — zero 
 - **Four Interoperable Algebraic Modes** — `osc` (default), `hrr` (upgraded `rfft`/`irfft` unitary + randomized DC/Nyquist signs), `ghrr` (non-commutative $SU(2)$ unit-quaternion block binding, `arXiv:2405.09689`), and `qfhr` (4-bit quantized-phase integer arithmetic, `arXiv:2604.25939`, **8× smaller than float32**).
 - **Pretrained LLM Embedding Bridge (`morph_hrr.bridge`)** — Built-in zero-dep GGUF & Safetensors loaders + `PretrainedEmbeddingBridge` synthesize aligned OOV/typo embeddings for existing pretrained LLMs (**`0.753` mean cosine & `40.4%` Top-10 retrieval among 49,152 real `SmolLM2-135M` tokens** — **50.5×** higher than v0.1.1) and compress `SmolLM2-135M`'s embedding table by **4.5×–8.0× vs BF16** (**9×–16× vs FP32**).
 - **Drop-In PyTorch Neural Stack (`morph_hrr.nn`)** — `CliffordTorusEmbedding` (strictly unitary embeddings learned on the hyperdimensional Clifford torus, `arXiv:2609.28409`, unitary error `5.36e-7` post-Adam), `MorphHRREmbedding`, `HoloByteLatentLoss` (`arXiv:2603.16917`), `HoloMicroDecoder`, and `MorphHRRTransformerLM`.
-- **Zero-GPU 4-Bit Algebraic Vector Index (`morph_hrr.index`)** — `MorphIndex` supports typo-resilient search, exact root-family retrieval (`98.3%` Recall@5), code-identifier search (`100%` Top-5), and zero-shot algebraic analogies (`95%` Top-1 / `100%` Top-5) at **8× smaller memory** than float32 (**5× smaller** than char-3gram TF-IDF).
+- **Zero-GPU 4-Bit Algebraic Vector Index (`morph_hrr.index`)** — `MorphIndex` supports typo-resilient search, exact root-family retrieval (`98.3%` Recall@5), code-identifier search (`100%` Top-5), and zero-shot algebraic analogies (`95%` Top-1 / `100%` Top-5) at **8× smaller memory** than float32 (**5× smaller** than char-3gram TF-IDF) and **`0.97 ms` p50 latency** (2× faster than float32 with the Rust SIMD kernel!).
+- **Zero-Dep Rust SIMD Native Acceleration (`native/`)** — Pure `std`-only `cdylib` (`./native/build.sh`) delivers **85.5× faster lossless OMP decoding**, **39.7× faster 4-bit `MorphIndex`** (`0.386 ms` kernel, beating float32 BLAS), **30.5× faster 4-bit `qFHRR`**, and **29× faster FWHT**, with automatic pure-NumPy fallback.
+- **Real 30-Layer `SmolLM2-135M` Live OOV/Typo Injection (`morph_hrr.llm_eval`)** — Replacing BPE-shattered typo/OOV spans with a single synthesized MorphHRR vector cuts prompt tokens by **22.3%**, slashes KL divergence vs uncorrupted prompts **6.78×** (`0.200 → 0.030`), and lifts Top-1 agreement with clean prompts from **77.8% → 94.4%** on real 30-layer `SmolLM2-135M` weights (zero fine-tuning!).
+- **$O(N \log N)$ `KroneckerCodebook`, `NoiseInjectedResonator` & `HolographicKVCache` (`resonator.py`, `hdram.py`)** — **5.16M× codebook compression** (`52 bytes` for `D=8192`) & **12.2× faster** clean-up (`arXiv:2506.15793`), 4-factor resonator recovery jumping **`5% → 70%`** (3-factor Kronecker **`65% → 100%`**), and **`97.5%` 4,096-token KV recall at `7.11×` compression**.
+- **Multilingual Entropy Chunking, `CliffordSemanticAtlas` & Custom `OSCSchema` (`multilingual.py`, `semantic_atlas.py`, `schema.py`)** — Unsupervised `EntropySegmenter` (fits 2,106 Spanish tweets in `0.27s`), lossless Turkish/German/Spanish/Finnish `MultilingualSegmenter` (`0.77–0.86` cross-inflection clustering), `0.596s` `CliffordSemanticAtlas` (`unitary_error = 0.0`, `0.780` synonym / `-0.220` antonym cosines), and arbitrary structured schemas (`CODE_AST_SCHEMA`, `MOLECULE_SCHEMA`, `SPEECH_SCHEMA`).
+- **33 Machine-Checked Pure-Kernel Lean 4.37.1 Theorems (`lean/MorphHRRProofs.lean`)** — Zero Mathlib, zero `sorry`, zero custom axioms proving FWHT/Klartag isometry for all $2^k$, OSC zero cross-talk, $SU(2)$ quaternion `GHRR` norm/inverse/non-commutativity, $b$-bit `qFHRR` exact unbinding, 2×2 shift equivariance, and OMP residual reduction.
 
 ---
 
@@ -49,7 +54,8 @@ Development:
 ```bash
 git clone https://github.com/thebasedcapital/morph-hrr.git && cd morph-hrr
 pip install -e ".[test]"
-python tests/run_tests.py
+./native/build.sh              # optional: zero-dep Rust AVX2/NEON SIMD kernel (30-85x speedup)
+python tests/run_tests.py      # 107 tests (runs in ~10s with native SIMD)
 ```
 
 ---
@@ -164,7 +170,7 @@ Reproduce all four benchmarks end-to-end with `python benchmarks/run_all.py`.
 | Allomorph & typo mean cosine (5 pairs) | `0.492` | **`0.796`** | `0.528` | `0.425` |
 | 128-token context retention at token 0 | `0.025` (erased) | **`0.105`** (`HolographicContext`) | — | — |
 | Lossless round-trip (`56` multilingual/code/URL/emoji docs, f32 & f16) | Not supported | **`100.0%` (56/56)** | — | — |
-| Cold / warm `word_vector` throughput (words/s) | `615 / 676` | **`17,428 / 661,655`** | `17,629 / 886,356` | `21,432 / 910,144` |
+| Cold / warm `word_vector` throughput (words/s, with Rust SIMD) | `433 / 362` | **`51,182 / 753,796`** | `17,403 / 886,608` | `20,816 / 884,757` |
 | Storage per token (`dim=2048`) | `4,096 B` (f16) | `4,096 B` (f16) | `4,096 B` (f16) | **`1,024 B`** (`8×` vs f32) |
 
 ### 2. Real Pretrained `SmolLM2-135M` (`49,152 × 576`) Bridge & Compression
@@ -203,12 +209,39 @@ Matched 2-layer causal Transformers (`d_model=128`, 4 heads, 50 epochs) evaluate
 
 ### 4. Zero-GPU Retrieval & Analogy Search (`MorphIndex`, 2,061 terms)
 
-| Index | Memory | Morph Family Recall@5 | Typo Top-1 / Top-5 | Code Ident Top-1 / Top-5 | Algebraic Analogy Top-1 / Top-5 |
+| Index | Memory | p50 Latency | Morph Family Recall@5 | Typo Top-1 / Top-5 | Code Ident Top-1 / Top-5 | Algebraic Analogy Top-1 / Top-5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Char 3-gram TF-IDF | `10.41 MB` | `0.23 ms` | `97.5%` | `96.0% / 100.0%` | `7.5% / 51.3%` | `0.0% / 0.0%` |
+| Legacy `v0.1.1` HRR | `16.49 MB` | `0.67 ms` | `90.8%` | `36.0% / 44.0%` | `0.0% / 0.0%` | `100.0% / 100.0%` |
+| `MorphIndex` (`float32`) | `16.49 MB` | `1.99 ms` | **`98.3%`** (`search_by_root`) | `76.0% / 92.0%` | **`81.3% / 100.0%`** | **`95.0% / 100.0%`** |
+| **`MorphIndex` (`4-bit packed + Rust SIMD`)** | **`2.06 MB` (`8.0×`)** | **`0.97 ms` (`2.1×` faster!)** | **`98.3%`** (`search_by_root`) | `72.0% / 92.0%` | **`83.8% / 100.0%`** | **`95.0% / 100.0%`** |
+
+### 5. Real 30-Layer `SmolLM2-135M` Forward-Pass Evaluation (`benchmarks/smollm2_forward_results.json`)
+
+**Live OOV & Typo Single-Vector Injection (18 prompts, zero fine-tuning):**
+
+| Prompt Mode | Total Prompt Tokens | KL vs Clean Prompt | Top-1 Agreement w/ Clean | Oracle Top-1 Log-Prob | Continuation Top-1 Acc |
 |---|---:|---:|---:|---:|---:|
-| Char 3-gram TF-IDF | `10.41 MB` | `97.5%` | `96.0% / 100.0%` | `7.5% / 51.3%` | `0.0% / 0.0%` |
-| Legacy `v0.1.1` HRR | `16.49 MB` | `90.8%` | `36.0% / 44.0%` | `0.0% / 0.0%` | `100.0% / 100.0%` |
-| `MorphIndex` (`float32`) | `16.49 MB` | **`98.3%`** (`search_by_root`) | `84.0% / 96.0%` | **`80.0% / 100.0%`** | **`95.0% / 100.0%`** |
-| **`MorphIndex` (`4-bit packed`)** | **`2.06 MB` (`8.0×`)** | **`98.3%`** (`search_by_root`) | `84.0% / 96.0%` | **`77.5% / 100.0%`** | **`95.0% / 100.0%`** |
+| Clean uncorrupted (oracle) | `129` | `0.0000` | `100.0%` | `-1.6269` | `38.9%` |
+| Typo/OOV via standard BPE (shattered) | `166` | `0.1999` | `77.8%` (`14/18`) | `-1.9911` | `33.3%` |
+| **`LiveOOVInjector` (`morph-hrr` single-vec)** | **`129` (`-22.3%`)** | **`0.0295` (`6.78×` better)** | **`94.4%` (`17/18`)** | **`-1.6695`** | **`38.9%` (restored)** |
+
+**Input Embedding Compression on Real 30-Layer `SmolLM2-135M`** (24 multi-domain passages, `keep_top_k=4096`, baseline PPL `6.63`):
+- `mlp_rank0` (`11.9 MB`, `4.53×` smaller vs BF16, 33s KL-calibrated): **`68.15%` exact next-token Top-1 agreement** (`KL = 0.903`, `PPL = 18.62`; exact `lm_head`).
+- Honest failure mode documented: tying unnormalized compressed tail rows directly into `lm_head` shifts softmax mass onto rare punctuation tokens — input-only compression works cleanly today while tied `lm_head` requires norm-matched logit calibration.
+
+### 6. `v1.1` Native SIMD, Resonator, KV-Cache, Multilingual, Clifford Atlas & Lean 4 Summary
+
+| Module | Verified Breakthrough |
+|---|---|
+| `native/` (Rust AVX2+FMA `cdylib`, 353 KB) | **85.5×** OMP decode (`620/620` lossless f32 & f16), **39.7×** 4-bit `MorphIndex` (`0.386 ms`), **30.5×** 4-bit `qFHRR`, **29.0×** FWHT |
+| `KroneckerCodebook` (`resonator.py`) | `D=8192`: `13` params (`52 B` vs `268 MB` = **5.16M×** compression), **12.2×** faster clean-up, `max_err = 5.96e-8` |
+| `NoiseInjectedResonator` (`resonator.py`) | 4-factor (`16.7M` combos): **`5.0% → 70.0%`**; 3-factor Kronecker (`2.1M` combos): **`65.0% → 100.0%`** |
+| `HolographicKVCache` (`hdram.py`) | `4,096` tokens (`d=128, hrr=4096, 32 banks`): **`97.5%`** needle recall (`97.4%` on evicted tokens) at **`7.11×` KV compression** |
+| `MultilingualSegmenter` & `EntropySegmenter` | Fits 2,106 Spanish tweets in `0.27s` (`43 KB` JSON); **100% lossless** Turkish/German/Spanish/Finnish with `0.77–0.86` cross-inflection cos |
+| `CliffordSemanticAtlas` (`semantic_atlas.py`) | 64 families (316 morphemes) fit in `0.60s`: **`0.0` unitary error**, `0.780` synonym / `-0.220` antonym / `0.000` unrelated cos, `1.0000` bind/unbind |
+| `OSCSchema` (`schema.py`) | `CODE_AST_SCHEMA`, `MOLECULE_SCHEMA`, `SPEECH_SCHEMA`: **100% lossless** bytes/categorical, `1.5e-8` continuous scalar recovery, `1.0000` unbind |
+| `lean/MorphHRRProofs.lean` | **33 pure-kernel Lean 4.37.1 theorems** (0 Mathlib, 0 `sorry`, 0 warnings) |
 
 ---
 

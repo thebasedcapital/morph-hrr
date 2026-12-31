@@ -269,6 +269,11 @@ def _lut_cosine_q4(packed: np.ndarray, query: np.ndarray) -> np.ndarray:
         return np.zeros((n,), dtype=np.float32)
     q = q / q_norm
 
+    from ._native import HAS_NATIVE, native_int4_affine_batch_sim
+
+    if HAS_NATIVE:
+        return native_int4_affine_batch_sim(q, packed, dim=dim)
+
     # Build (half, 256) float32 lookup table: lut[j, b] = q[2j]*lo(b) + q[2j+1]*hi(b)
     q_even = q[0::2, None]
     q_odd = q[1::2, None]
@@ -382,6 +387,7 @@ class MorphIndex:
         return self
 
     add_texts = add
+    add_many = add
 
     def _score_vector(self, query_vec: np.ndarray) -> np.ndarray:
         if len(self.items) == 0:
