@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>morph-hrr v1.1 — Cinetic Studio 3.1 Launch Film</title>
+<style>
+  @font-face {
+    font-family: "DM Sans";
+    src: url("./dm-sans.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #16130F;
+    color: #EBE3D1;
+    font-family: "DM Sans", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    max-width: 100vw;
+    max-height: calc(100vh - 54px);
+    aspect-ratio: 16 / 9;
+    background: #F6F1E4;
+  }
+  body.render-mode {
+    background: #000;
+  }
+  body.render-mode canvas {
+    max-height: 100vh;
+  }
+  .controls {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    padding: 0 20px;
+  }
+  body.render-mode .controls { display: none; }
+  button {
+    background: #B83E2D;
+    color: #F6F1E4;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  input[type="range"] { width: 460px; accent-color: #B83E2D; }
+  .timecode { font-variant-numeric: tabular-nums; color: #A59C8B; min-width: 120px; }
+</style>
+</head>
+<body>
+<canvas id="film" width="1920" height="1080"></canvas>
+<div class="controls">
+  <button id="playBtn">Play</button>
+  <input id="scrub" type="range" min="0" max="1439" value="0" />
+  <span class="timecode" id="tc">00.00s · f0</span>
+</div>
+<script>
+const MORPH_DATA = {"disconectted":{"rms":[0.78,0.618,0.765,0.658,0.627,0.808,0.765,0.568,0.604,0.752,0.593,0.747,0.663,0.803,0.581,0.754,0.649,0.794,0.737,0.733,0.715,0.68,0.798,0.761,0.561,0.902,0.761,0.546,0.709,0.738,0.847,0.906,0.692,0.829,0.701,0.954,0.88,0.637,0.7,0.71,0.753,0.915,0.65,0.871,0.647,0.822,0.822,0.743,0.769,0.869,0.653,1.0,0.69,0.701,0.891,0.647,0.702,0.676,0.759,0.517,0.9,0.534,0.828,0.667],"signed":[0.431,0.087,-0.114,0.089,0.065,-0.13,-0.371,-0.25,-0.739,0.197,0.455,-0.845,-0.36,0.239,0.118,-0.074,0.12,0.853,0.245,0.114,-0.151,-0.377,-0.283,-0.425,-0.285,0.076,-0.754,-0.398,0.379,-0.218,0.351,0.697,-0.505,0.572,-0.099,-0.573,0.938,0.448,0.72,0.197,0.125,-0.304,-0.466,-0.64,-0.045,1.0,0.352,0.318,0.13,-0.145,0.167,-0.321,-0.256,0.036,-0.108,0.198,-0.517,-0.734,0.504,0.051,-0.302,0.097,-0.063,0.373]},"unhappy":{"rms":[0.622,0.751,0.755,0.733,0.679,0.769,0.962,0.612,0.719,0.75,0.72,0.822,0.86,0.766,0.796,0.674,0.893,0.671,0.751,0.743,0.759,0.749,0.815,0.715,0.782,0.719,0.705,0.609,0.802,0.939,0.763,0.772,0.713,0.946,0.853,0.787,0.718,0.787,0.717,0.664,0.75,1.0,0.565,0.882,0.81,0.778,0.793,0.803,0.758,0.859,0.685,0.789,0.796,0.861,0.712,0.773,0.784,0.825,0.653,0.901,0.941,0.888,0.771,0.821],"signed":[0.918,0.186,-0.649,0.416,0.431,0.099,-0.475,0.078,0.237,0.252,0.296,-0.04,0.325,0.738,0.634,-0.214,0.424,-0.223,-0.12,-0.322,0.616,0.735,0.732,0.386,0.727,0.665,0.298,0.167,-0.231,0.473,-0.409,-0.685,-0.593,-0.223,-0.182,0.197,0.271,-0.324,-1.0,-0.019,0.119,-0.473,-0.125,-0.281,-0.035,-0.802,-0.287,0.094,0.553,0.561,-0.451,0.345,0.155,-0.078,0.071,0.635,0.85,-0.52,0.077,0.643,0.264,0.275,0.313,-0.029]},"rehappy":{"rms":[0.718,0.856,0.793,0.797,0.702,0.87,0.888,0.701,0.837,0.77,0.706,0.843,0.663,0.896,0.866,1.0,0.964,0.698,0.839,0.755,0.895,0.942,0.838,0.808,0.884,0.692,0.756,0.598,0.876,0.838,0.747,0.698,0.623,0.98,0.888,0.688,0.678,0.837,0.882,0.768,0.952,0.889,0.684,0.921,0.762,0.726,0.717,0.787,0.705,0.777,0.601,0.686,0.675,0.819,0.812,0.794,0.831,0.713,0.755,0.885,0.864,0.7,0.823,0.886],"signed":[0.544,-0.266,-0.451,0.59,0.375,0.003,-0.752,0.058,0.415,0.184,0.28,-0.019,0.145,0.353,0.812,0.283,-0.145,-0.145,0.463,-0.157,0.388,1.0,0.863,0.186,0.592,0.575,-0.031,0.126,-0.553,0.042,-0.374,-0.274,-0.411,0.071,-0.123,-0.023,0.383,-0.069,-0.876,-0.165,-0.329,-0.619,0.081,-0.211,0.206,-0.314,-0.736,-0.475,0.495,0.231,-0.227,0.92,0.017,0.312,0.492,0.155,0.506,-0.202,0.35,0.174,-0.088,-0.191,0.259,0.404]},"HTTPSConnection":{"rms":[0.663,0.813,0.728,0.7,0.74,0.758,0.669,0.702,0.816,0.711,0.771,0.763,0.747,0.884,0.788,0.972,0.87,0.882,0.78,0.906,0.796,0.711,0.714,1.0,0.816,0.928,0.644,0.992,0.626,0.805,0.8,0.702,0.792,0.923,0.874,0.783,0.868,0.836,0.993,0.846,0.833,0.805,0.904,0.786,0.769,0.753,0.962,0.848,0.956,0.664,0.994,0.633,0.749,0.806,0.911,0.651,0.816,0.877,0.658,0.836,0.754,0.837,0.879,0.951],"signed":[0.357,0.295,-0.607,-0.092,-0.672,0.313,-0.672,-0.031,-0.402,0.737,0.241,0.737,-0.178,-0.087,0.096,0.466,-0.203,0.338,-0.772,0.034,0.409,-0.07,0.59,-0.113,0.61,0.555,0.137,0.658,0.055,0.006,-0.417,-1.0,-0.779,-0.139,0.425,-0.792,0.114,-0.114,-0.452,0.759,-0.247,-0.04,-0.77,-0.39,0.428,0.981,0.692,0.087,-0.083,-0.746,0.543,0.71,0.311,-0.385,-0.216,0.104,0.169,0.187,0.084,-0.321,0.01,-0.005,0.487,0.235]},"evlerimizden":{"rms":[0.761,0.899,0.594,0.628,0.775,0.808,0.692,0.914,0.729,0.845,0.663,0.675,0.678,0.808,0.88,0.667,0.876,0.719,0.721,0.841,0.916,0.722,0.671,0.652,1.0,0.619,0.921,0.827,0.626,0.841,0.844,0.75,0.692,0.596,0.794,0.762,0.809,0.703,0.74,0.899,0.82,0.776,0.959,0.629,0.69,0.843,0.819,0.748,0.873,0.777,0.79,0.652,0.981,0.795,0.851,0.655,0.806,0.68,0.778,0.725,0.64,0.542,0.533,0.574],"signed":[-0.018,-0.195,-0.121,-0.161,-0.425,0.09,0.515,-1.0,-0.025,-0.18,0.189,-0.261,-0.107,-0.302,-0.284,0.09,-0.249,0.238,0.044,0.443,0.007,0.074,0.108,-0.109,-0.279,-0.159,-0.247,-0.216,-0.119,-0.42,0.309,-0.276,0.09,0.013,0.149,0.167,0.158,0.006,0.139,0.157,-0.258,0.651,0.445,-0.201,0.021,0.353,0.15,0.154,0.466,-0.117,-0.071,-0.371,-0.404,-0.375,-0.327,-0.209,0.059,-0.157,-0.151,-0.084,0.094,0.491,-0.091,0.395]},"jp":{"rms":[0.749,0.495,0.625,0.529,0.752,0.702,0.693,0.646,0.724,0.629,0.617,0.545,0.744,0.854,0.555,0.665,0.698,0.677,0.883,0.564,0.828,0.689,0.743,0.734,1.0,0.863,0.675,0.784,0.879,0.668,0.831,0.745,0.771,0.783,0.846,0.712,0.849,0.875,0.753,0.773,0.639,0.761,0.713,0.611,0.683,0.823,0.818,0.691,0.795,0.689,0.735,0.657,0.758,0.76,0.685,0.651,0.903,0.973,0.75,0.815,0.731,0.77,0.73,0.874],"signed":[-0.387,0.399,-0.246,0.416,-0.185,0.823,-0.448,-0.008,0.452,0.3,-0.849,-0.194,-0.126,-0.056,-0.27,0.162,-0.558,0.392,-0.058,-0.274,0.771,-0.437,0.021,-0.099,0.65,1.0,0.036,0.754,0.078,0.064,-0.006,-0.467,-0.112,0.343,-0.279,0.343,0.188,-0.009,0.026,-0.26,0.745,-0.406,0.0,-0.52,-0.736,0.079,-0.767,-0.504,0.159,0.197,-0.02,-0.154,-0.451,-0.191,0.59,0.234,0.045,-0.902,0.329,0.237,0.216,-0.51,0.159,-0.156]},"unhappy_slots":{"prefix":{"rms":[0.539,0.388,0.349,0.493,0.532,0.501,0.564,0.537,0.445,0.509,0.387,0.459,0.522,0.467,0.557,0.499,0.557,0.606,0.489,0.398,0.662,0.452,0.544,0.437,0.517,0.456,0.412,0.373,0.428,0.448,0.406,0.586],"signed":[0.076,0.028,-0.063,-0.009,0.069,0.049,0.212,0.12,-0.223,0.284,-0.041,-0.06,-0.158,-0.005,-0.008,-0.183,-0.058,-0.038,-0.188,-0.142,-0.178,0.004,0.076,0.167,0.24,-0.037,0.078,-0.042,0.049,-0.014,0.033,-0.048]},"root":{"rms":[0.772,0.964,0.65,0.73,0.852,0.831,1.076,1.062,0.712,0.615,0.709,0.887,0.976,1.04,0.863,0.72,0.891,0.95,0.872,0.882,0.837,1.036,0.797,0.863,0.735,0.556,0.694,0.779,0.844,0.768,0.643,0.957],"signed":[0.367,-0.373,-0.059,-0.146,-0.294,-0.312,0.169,0.035,-0.173,0.095,-0.205,-0.035,-0.075,-0.315,-0.041,-0.158,-0.144,0.0,0.144,0.011,-0.368,0.106,-0.032,-0.401,0.105,0.002,0.077,0.07,0.083,-0.468,0.301,-0.021]},"suffix":{"rms":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"signed":[-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,0.0]}},"rehappy_slots":{"prefix":{"rms":[0.572,0.44,0.539,0.484,0.537,0.431,0.484,0.575,0.385,0.474,0.429,0.482,0.564,0.361,0.479,0.578,0.37,0.528,0.519,0.447,0.4,0.51,0.448,0.556,0.37,0.553,0.383,0.54,0.479,0.61,0.531,0.476],"signed":[0.03,0.064,0.162,-0.063,0.074,0.064,0.103,0.112,0.112,0.007,-0.034,0.008,0.064,-0.069,-0.033,-0.281,-0.044,-0.09,0.114,-0.216,-0.092,-0.06,0.054,-0.175,0.255,0.003,-0.02,-0.096,0.132,-0.054,-0.173,-0.317]},"root":{"rms":[0.772,0.964,0.65,0.73,0.852,0.831,1.076,1.062,0.712,0.615,0.709,0.887,0.976,1.04,0.863,0.72,0.891,0.95,0.872,0.882,0.837,1.036,0.797,0.863,0.735,0.556,0.694,0.779,0.844,0.768,0.643,0.957],"signed":[0.367,-0.373,-0.059,-0.146,-0.294,-0.312,0.169,0.035,-0.173,0.095,-0.205,-0.035,-0.075,-0.315,-0.041,-0.158,-0.144,0.0,0.144,0.011,-0.368,0.106,-0.032,-0.401,0.105,0.002,0.077,0.07,0.083,-0.468,0.301,-0.021]},"suffix":{"rms":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"signed":[0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0]}}};
+
+(() => {
+  const FPS = 60;
+  const TOTAL_FRAMES = 1440;
+  const W = 1920;
+  const H = 1080;
+
+  const PARCHMENT = "#F6F1E4";
+  const DARK_INK  = "#16130F";
+  const INK_LIGHT = "#2A2620";
+  const MUTED_LIGHT = "#6D665A";
+  const INK_DARK  = "#EBE3D1";
+  const MUTED_DARK = "#A59C8B";
+  const VERMILION = "#B83E2D";
+  const SAGE_LIGHT = "#526C50";
+  const SAGE_DARK  = "#7FA876";
+
+  const canvas = document.getElementById("film");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const isRender = new URLSearchParams(location.search).get("cinetic") === "render";
+  if (isRender) document.body.classList.add("render-mode");
+
+  // --- Cinetic exponential motion primitives ---
+  const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const phase = (t, t0, dur) => (dur <= 0 ? (t >= t0 ? 1 : 0) : clamp01((t - t0) / dur));
+  const NORM_EXP6 = 1 - Math.exp(-6);
+  const NORM_EXP5 = Math.exp(5) - 1;
+  function arrive(t, t0, dur) {
+    const u = phase(t, t0, dur);
+    return (1 - Math.exp(-6 * u)) / NORM_EXP6;
+  }
+  function travel(t, t0, dur) {
+    const u = phase(t, t0, dur);
+    const p = 2.35;
+    return u < 0.5 ? 0.5 * Math.pow(2 * u, p) : 1 - 0.5 * Math.pow(2 * (1 - u), p);
+  }
+  function leave(t, t0, dur) {
+    const u = phase(t, t0, dur);
+    return (Math.exp(5 * u) - 1) / NORM_EXP5;
+  }
+  const mix = (a, b, p) => a + (b - a) * p;
+  function mixRGB(c1, c2, p) {
+    const r = Math.round(mix(c1[0], c2[0], p));
+    const g = Math.round(mix(c1[1], c2[1], p));
+    const b = Math.round(mix(c1[2], c2[2], p));
+    return `rgb(${r},${g},${b})`;
+  }
+  const RGB_VERMILION = [184, 62, 45];
+  const RGB_SAGE_LIGHT = [82, 108, 80];
+  const RGB_INK_LIGHT = [42, 38, 32];
+
+  const FONT_FAMILY = '"DM Sans", "Noto Sans CJK JP", sans-serif';
+  const font = (weight, size) => `${weight} ${size}px ${FONT_FAMILY}`;
+
+  // Deterministic pre-measured layout geometry (computed once after font ready)
+  let M = null;
+  function initMetrics() {
+    if (M) return;
+    ctx.save();
+    // Beat 1 & 2 sentence layout (56px medium)
+    ctx.font = font(500, 56);
+    const sPre = "The computer was ";
+    const sWord = "disconectted";
+    const sMid = " from the ";
+    const sWrong = "main";
+    const sRight = "network";
+    const frags = ["dis", "con", "ect", "ted"];
+    const wPre = ctx.measureText(sPre).width;
+    const wWord = ctx.measureText(sWord).width;
+    const wMid = ctx.measureText(sMid).width;
+    const wWrong = ctx.measureText(sWrong).width;
+    const wRight = ctx.measureText(sRight).width;
+    const fragWidths = frags.map((f) => ctx.measureText(f).width);
+    const fragSum = fragWidths.reduce((a, b) => a + b, 0);
+    // Center entire healed sentence ("The computer was disconectted from the network") around x=960
+    const totalHealedW = wPre + wWord + wMid + wRight;
+    const baseLeft = 960 - totalHealedW / 2;
+    const xPre = baseLeft;
+    const xWord = xPre + wPre;
+    const xMid = xWord + wWord;
+    const xComp = xMid + wMid;
+
+    // Beat 3 surgery layout (76px medium)
+    ctx.font = font(500, 76);
+    const wUnhappy = ctx.measureText("unhappy").width;
+    const wUn = ctx.measureText("un").width;
+    const wHappy = ctx.measureText("happy").width;
+    const wRe = ctx.measureText("re").width;
+    // Align "unhappy" centered around x=960; lock "happy" at xHappy forever!
+    const xUnhappy = 960 - wUnhappy / 2;
+    const xHappy = xUnhappy + (wUnhappy - wHappy);
+    const xRe = xHappy - wRe;
+
+    // Beat 5 lockup layout (emblem 84px + gap 30px + text block)
+    ctx.font = font(500, 68);
+    const wTitle = ctx.measureText("morph-hrr").width;
+    ctx.font = font(400, 28);
+    const wUrl = ctx.measureText("tbcresearch.org/morph-hrr").width;
+    const emblemSize = 84;
+    const lockGap = 30;
+    const lockTextW = Math.max(wTitle, wUrl);
+    const lockTotalW = emblemSize + lockGap + lockTextW;
+    const lockLeft = 960 - lockTotalW / 2;
+
+    ctx.restore();
+    M = {
+      sPre, sWord, sMid, sWrong, sRight, frags,
+      wPre, wWord, wMid, wWrong, wRight, fragWidths, fragSum,
+      xPre, xWord, xMid, xComp,
+      wUnhappy, wUn, wHappy, wRe, xUnhappy, xHappy, xRe,
+      emblemSize, lockGap, lockTextW, lockTotalW, lockLeft,
+    };
+  }
+
+  // Draw a 64-bin or 32-bin holographic waveform ribbon from real morph-hrr vectors
+  function drawHoloRibbon(x, yCenter, width, amp, profile, timeSec, colorPrimary, colorSecondary, alpha, morphProfile = null, morphT = 0) {
+    if (alpha <= 0.002) return;
+    const rmsA = profile.rms;
+    const sigA = profile.signed;
+    const n = rmsA.length;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+
+    const step = width / n;
+    const barW = Math.max(2, step * 0.46);
+
+    // Subtle baseline hairline
+    ctx.strokeStyle = colorSecondary;
+    ctx.lineWidth = 1.25;
+    ctx.globalAlpha *= 0.45;
+    ctx.beginPath();
+    ctx.moveTo(x, yCenter);
+    ctx.lineTo(x + width, yCenter);
+    ctx.stroke();
+
+    // Restore alpha for bars
+    ctx.globalAlpha /= 0.45;
+
+    for (let i = 0; i < n; i++) {
+      let r = rmsA[i];
+      let s = sigA[i];
+      if (morphProfile && morphT > 0) {
+        r = mix(r, morphProfile.rms[i], morphT);
+        s = mix(s, morphProfile.signed[i], morphT);
+      }
+      // Subtle living phase wave (real carrier breathing)
+      const wave = 0.86 + 0.14 * Math.sin(timeSec * 2.5 + i * 0.27);
+      const val = (0.35 * r + 0.65 * Math.abs(s)) * wave;
+      const signDir = s >= 0 ? -1 : 1;
+      const hUp = Math.max(2, val * amp * (signDir < 0 ? 1.0 : 0.48));
+      const hDn = Math.max(2, val * amp * (signDir > 0 ? 1.0 : 0.48));
+
+      const bx = x + i * step + (step - barW) * 0.5;
+      ctx.fillStyle = (i % 3 === 0) ? colorSecondary : colorPrimary;
+      ctx.fillRect(bx, yCenter - hUp, barW, hUp + hDn);
+    }
+    ctx.restore();
+  }
+
+  // Draw official TBC Research emblem (M8 29 L20 8 L32 29 H8 L26 19 H14 L20 29) inside vermilion square
+  function drawTbcEmblem(cx, cy, size, alpha) {
+    if (alpha <= 0.002) return;
+    const x0 = cx - size / 2;
+    const y0 = cy - size / 2;
+    const sc = size / 40;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    const rad = Math.round(size * 0.16);
+    ctx.fillStyle = VERMILION;
+    ctx.beginPath();
+    ctx.moveTo(x0 + rad, y0);
+    ctx.lineTo(x0 + size - rad, y0);
+    ctx.quadraticCurveTo(x0 + size, y0, x0 + size, y0 + rad);
+    ctx.lineTo(x0 + size, y0 + size - rad);
+    ctx.quadraticCurveTo(x0 + size, y0 + size, x0 + size - rad, y0 + size);
+    ctx.lineTo(x0 + rad, y0 + size);
+    ctx.quadraticCurveTo(x0, y0 + size, x0, y0 + size - rad);
+    ctx.lineTo(x0, y0 + rad);
+    ctx.quadraticCurveTo(x0, y0, x0 + rad, y0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.translate(x0, y0);
+    ctx.scale(sc, sc);
+    ctx.strokeStyle = PARCHMENT;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(8, 29);
+    ctx.lineTo(20, 8);
+    ctx.lineTo(32, 29);
+    ctx.lineTo(8, 29);
+    ctx.lineTo(26, 19);
+    ctx.lineTo(14, 19);
+    ctx.lineTo(20, 29);
+    ctx.stroke();
+
+    ctx.fillStyle = PARCHMENT;
+    for (const [vx, vy] of [[20, 8], [8, 29], [32, 29]]) {
+      ctx.beginPath();
+      ctx.arc(vx, vy, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Render Beat 1 & Beat 2 (0.0s - 9.2s) and outgoing tail into Beat 3
+  function renderLightBeats123(t) {
+    ctx.fillStyle = PARCHMENT;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle 2-plane living drift across Beat 1-2
+    const drift12 = (t < 9.2) ? Math.sin(t * 0.42) * 3.0 : 0;
+    const baseY = 498;
+
+    // --- BEATS 1 & 2 (0.0s - 9.95s exit) ---
+    if (t < 9.95) {
+      const enter1 = arrive(t, -0.08, 0.62); // Frame 0 already moving!
+      const exit23 = t >= 9.20 ? leave(t, 9.20, 0.52) : 0;
+      const globalSentenceAlpha = (0.35 + 0.65 * enter1) * (1 - exit23);
+      const enterShiftX = 48 * (1 - enter1);
+
+      // Fracture opens gap at 0.85s, heals back cleanly at 4.20s
+      const openFrac = arrive(t, 0.85, 0.42) * (1 - travel(t, 4.20, 0.55));
+      const sideSpread = 22 * openFrac;
+      const exitSpread = 64 * exit23;
+
+      ctx.save();
+      ctx.font = font(500, 56);
+      ctx.textBaseline = "alphabetic";
+
+      // Shared baseline anchors (NEVER leave y=498 until Beat 3 exit!)
+      ctx.globalAlpha = globalSentenceAlpha;
+      ctx.fillStyle = INK_LIGHT;
+      ctx.fillText(M.sPre, M.xPre + enterShiftX - sideSpread - exitSpread + drift12 * 0.4, baseY);
+      ctx.fillText(M.sMid, M.xMid + enterShiftX + sideSpread + exitSpread + drift12 * 0.4, baseY);
+
+      // Word slot center & bounds
+      const slotX = M.xWord + enterShiftX + drift12 * 0.4;
+      const slotCenterX = slotX + M.wWord / 2;
+
+      // 1A: Intact "disconectted" -> 4 shattered vermilion fragments (0.0s - 4.80s)
+      const ribbonMorph = travel(t, 4.30, 0.72);
+      if (ribbonMorph < 0.999) {
+        const fragFade = 1 - ribbonMorph;
+        const fracP = arrive(t, 0.85, 0.42);
+        const wordColor = mixRGB(RGB_INK_LIGHT, RGB_VERMILION, fracP);
+        const fragGap = 13 * openFrac;
+        const totalFragW = M.fragSum + fragGap * 3;
+        let curX = slotCenterX - totalFragW / 2;
+        const tilts = [-0.032, 0.022, -0.026, 0.034];
+        const yOffs = [-7, 6, -5, 8];
+
+        ctx.save();
+        ctx.globalAlpha = globalSentenceAlpha * fragFade;
+        ctx.fillStyle = wordColor;
+        for (let i = 0; i < 4; i++) {
+          const fw = M.fragWidths[i];
+          const cx = curX + fw / 2;
+          const cy = baseY - 18;
+          const tremor = openFrac * Math.sin(t * 5.2 + i * 1.7) * 0.7;
+          ctx.save();
+          ctx.translate(cx, cy + yOffs[i] * openFrac + tremor);
+          ctx.rotate(tilts[i] * openFrac);
+          ctx.fillText(M.frags[i], -fw / 2, 18);
+          ctx.restore();
+          curX += fw + fragGap;
+        }
+        ctx.restore();
+
+        // Thin vermilion vertical cut at 0.85s
+        if (t >= 0.80 && t <= 1.50) {
+          const cutSweep = arrive(t, 0.82, 0.14);
+          const cutFade = 1 - phase(t, 0.98, 0.50);
+          ctx.save();
+          ctx.globalAlpha = cutFade * 0.9;
+          ctx.strokeStyle = VERMILION;
+          ctx.lineWidth = 2.5;
+          const cutX = slotCenterX - 18;
+          const yTop = baseY - 64;
+          const yBot = mix(yTop, baseY + 26, cutSweep);
+          ctx.beginPath();
+          ctx.moveTo(cutX, yTop);
+          ctx.lineTo(cutX, yBot);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 1B: Wrong prediction "main" (1.90s - 5.75s)
+      if (t >= 1.88 && t <= 5.80) {
+        const mainIn = arrive(t, 1.90, 0.45);
+        const mainOut = t >= 5.38 ? leave(t, 5.38, 0.36) : 0;
+        const mainAlpha = mainIn * (1 - mainOut) * globalSentenceAlpha * 0.88;
+        const dropY = 28 + 38 * mainOut + 14 * (1 - mainIn);
+        ctx.save();
+        ctx.globalAlpha = mainAlpha;
+        ctx.fillStyle = VERMILION;
+        ctx.fillText(M.sWrong, M.xComp + enterShiftX + sideSpread + drift12 * 0.4, baseY + dropY);
+        ctx.strokeStyle = "rgba(184, 62, 45, 0.32)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(M.xComp + enterShiftX + sideSpread + drift12 * 0.4, baseY + 3);
+        ctx.lineTo(M.xComp + enterShiftX + sideSpread + drift12 * 0.4 + M.wWrong, baseY + 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 1C: Beat 1 caption "4 broken tokens · KL 0.200"
+      if (t >= 2.05 && t <= 5.70) {
+        const capIn = arrive(t, 2.05, 0.48);
+        const capOut = t >= 5.25 ? leave(t, 5.25, 0.35) : 0;
+        ctx.save();
+        ctx.font = font(400, 30);
+        ctx.textAlign = "center";
+        ctx.globalAlpha = capIn * (1 - capOut);
+        ctx.fillStyle = MUTED_LIGHT;
+        ctx.fillText("4 broken tokens · KL 0.200", 960 + drift12 * 0.7, 616 + 14 * (1 - capIn) + 18 * capOut);
+        ctx.restore();
+      }
+
+      // 2A: Holographic phase-ribbon in the word slot -> expands to Beat 3 center stage!
+      if (t >= 4.28 && t < 10.05) {
+        const expandP = t >= 9.20 ? travel(t, 9.20, 0.75) : 0;
+        const ribIn = arrive(t, 4.30, 0.65);
+        const colorHeal = arrive(t, 4.35, 0.85);
+        const ribColorPrimary = mixRGB(RGB_VERMILION, RGB_INK_LIGHT, colorHeal);
+        const ribColorSecondary = mixRGB(RGB_VERMILION, RGB_SAGE_LIGHT, colorHeal);
+
+        const xLeft = mix(slotX + 4, 525, expandP);
+        const ribW = mix(M.wWord - 8, 860, expandP);
+        const yMid = mix(baseY - 16, 625, expandP);
+        const amp = mix(34, 40, expandP);
+        const ribFade = t >= 9.75 ? 1 - phase(t, 9.75, 0.28) : 1;
+
+        drawHoloRibbon(
+          xLeft, yMid, ribW, amp,
+          MORPH_DATA.disconectted, t,
+          ribColorPrimary, ribColorSecondary,
+          ribIn * ribFade,
+          MORPH_DATA.unhappy, expandP
+        );
+      }
+
+      // 2B: Healed completion "network" snaps cleanly onto baseline at 5.50s!
+      if (t >= 5.50 && t < 9.95) {
+        const netIn = arrive(t, 5.50, 0.48);
+        const netOut = t >= 9.20 ? leave(t, 9.20, 0.50) : 0;
+        const yShift = 22 * (1 - netIn) + 18 * netOut;
+        ctx.save();
+        ctx.font = font(600, 56);
+        ctx.globalAlpha = netIn * (1 - netOut);
+        ctx.fillStyle = SAGE_LIGHT;
+        ctx.fillText(M.sRight, M.xComp + exitSpread + drift12 * 0.4, baseY + yShift);
+        ctx.restore();
+      }
+
+      // 2C: Beat 2 quiet evidence line at 6.40s
+      if (t >= 6.40 && t < 9.85) {
+        const evIn = arrive(t, 6.40, 0.55);
+        const evOut = t >= 9.20 ? leave(t, 9.20, 0.44) : 0;
+        ctx.save();
+        ctx.font = font(400, 30);
+        ctx.textAlign = "center";
+        ctx.globalAlpha = evIn * (1 - evOut);
+        ctx.fillStyle = MUTED_LIGHT;
+        ctx.fillText(
+          "Real 30-layer SmolLM2-135M · 22% fewer tokens · 6.8× lower KL · zero retraining",
+          960 + drift12 * 0.7,
+          616 + 14 * (1 - evIn) + 20 * evOut
+        );
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // --- BEAT 3: VECTOR SURGERY (9.2s - 14.6s) ---
+    if (t >= 9.45 && t < 15.25) {
+      const b3In = arrive(t, 9.55, 0.65);
+      const drift3 = Math.sin((t - 9.2) * 0.55) * 3.5;
+
+      const bandLeft = 410;
+      const bandRight = 1510;
+      const waveX = 530;
+      const waveW = 845;
+      const bands = [
+        { key: "prefix", label: "prefix", y: 505 },
+        { key: "root",   label: "root",   y: 625 },
+        { key: "suffix", label: "suffix", y: 745 },
+      ];
+
+      ctx.save();
+      ctx.globalAlpha = b3In;
+      const dividers = [445, 565, 685, 805];
+      ctx.strokeStyle = "rgba(42, 38, 32, 0.14)";
+      ctx.lineWidth = 1;
+      for (const dy of dividers) {
+        const wDiv = 1100 * arrive(t, 9.55, 0.55);
+        ctx.beginPath();
+        ctx.moveTo(960 - wDiv / 2, dy);
+        ctx.lineTo(960 + wDiv / 2, dy);
+        ctx.stroke();
+      }
+
+      const prefixOut = t >= 10.50 ? arrive(t, 10.50, 0.45) : 0;
+      const prefixSwap = t >= 11.20 ? arrive(t, 11.20, 0.62) : 0;
+
+      for (const b of bands) {
+        ctx.font = font(400, 24);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = (b.key === "prefix" && prefixSwap > 0.1) ? SAGE_LIGHT : MUTED_LIGHT;
+        ctx.fillText(b.label, bandLeft, b.y);
+
+        const profUn = MORPH_DATA.unhappy_slots[b.key];
+        const profRe = MORPH_DATA.rehappy_slots[b.key];
+
+        if (b.key === "prefix") {
+          const dimDuringLift = 1 - 0.68 * prefixOut * (1 - prefixSwap);
+          const pColor = mixRGB(RGB_INK_LIGHT, RGB_SAGE_LIGHT, prefixSwap);
+          const pSec = mixRGB(RGB_INK_LIGHT, RGB_SAGE_LIGHT, Math.min(1, 0.35 + 0.65 * prefixSwap));
+          drawHoloRibbon(
+            waveX, b.y, waveW, 56,
+            profUn, t,
+            pColor, pSec,
+            dimDuringLift * b3In,
+            profRe, prefixSwap
+          );
+          if (prefixSwap > 0.05) {
+            ctx.save();
+            ctx.font = font(500, 22);
+            ctx.textAlign = "right";
+            ctx.globalAlpha = b3In * prefixSwap;
+            ctx.fillStyle = SAGE_LIGHT;
+            ctx.fillText("cos = 1.000", bandRight, b.y);
+            ctx.restore();
+          }
+        } else if (b.key === "root") {
+          drawHoloRibbon(
+            waveX, b.y, waveW, 38,
+            profUn, t,
+            INK_LIGHT, SAGE_LIGHT,
+            b3In
+          );
+        } else {
+          ctx.save();
+          ctx.strokeStyle = "rgba(42, 38, 32, 0.24)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(waveX, b.y);
+          ctx.lineTo(waveX + waveW, b.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      const wordY = 368;
+      const wordEnter = arrive(t, 9.62, 0.55);
+      ctx.save();
+      ctx.font = font(500, 76);
+      ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left";
+
+      // "happy" stays 100% still in its exact pixels!
+      ctx.globalAlpha = wordEnter;
+      ctx.fillStyle = INK_LIGHT;
+      ctx.fillText("happy", M.xHappy, wordY + 20 * (1 - wordEnter));
+
+      if (t < 11.15) {
+        const unOut = t >= 10.50 ? leave(t, 10.50, 0.52) : 0;
+        ctx.save();
+        ctx.globalAlpha = wordEnter * (1 - unOut);
+        ctx.fillStyle = t >= 10.35 ? VERMILION : INK_LIGHT;
+        ctx.fillText("un", M.xUnhappy, wordY + 20 * (1 - wordEnter) - 108 * unOut);
+        ctx.restore();
+      }
+
+      if (t >= 11.20) {
+        const reIn = arrive(t, 11.20, 0.58);
+        ctx.save();
+        ctx.globalAlpha = reIn;
+        ctx.fillStyle = SAGE_LIGHT;
+        ctx.fillText("re", M.xRe, wordY - 108 * (1 - reIn));
+        ctx.restore();
+      }
+
+      if (t >= 12.40) {
+        const capIn = arrive(t, 12.40, 0.55);
+        ctx.save();
+        ctx.font = font(400, 30);
+        ctx.textAlign = "center";
+        ctx.globalAlpha = capIn;
+        ctx.fillStyle = MUTED_LIGHT;
+        ctx.fillText(
+          "Edited in pure vector math · decoded to exact UTF-8 · zero neural network",
+          960 + drift3 * 0.6,
+          892 + 14 * (1 - capIn)
+        );
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Render Beat 4 (14.6s - 19.2s) on dark-ink #16130F
+  function renderDarkBeat4(t) {
+    ctx.fillStyle = DARK_INK;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle breathing ambient holographic trace near bottom edge during 4B
+    if (t >= 16.75) {
+      drawHoloRibbon(
+        390, 860, 1140, 22,
+        MORPH_DATA.HTTPSConnection, t,
+        "rgba(235, 227, 209, 0.14)", "rgba(127, 168, 118, 0.18)",
+        0.85 * arrive(t, 16.75, 0.55)
+      );
+    }
+
+    // Sub-beat 4A: UTF-8 lossless round-trip (14.98s - 17.05s)
+    if (t >= 14.90 && t <= 17.15) {
+      const in4a = arrive(t, 14.98, 0.52);
+      const out4a = t >= 16.62 ? leave(t, 16.62, 0.42) : 0;
+      const yOff = 24 * (1 - in4a) - 64 * out4a;
+      const a4a = in4a * (1 - out4a);
+
+      ctx.save();
+      ctx.globalAlpha = a4a;
+      ctx.font = font(500, 52);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = INK_DARK;
+      ctx.fillText("HTTPSConnection  ·  evlerimizden  ·  日本語", 960, 355 + yOff);
+
+      const morph12 = phase(t, 15.25, 0.55);
+      const morph23 = phase(t, 15.80, 0.55);
+      const activeProf = morph23 > 0 ? MORPH_DATA.evlerimizden : MORPH_DATA.HTTPSConnection;
+      const nextProf = morph23 > 0 ? MORPH_DATA.jp : MORPH_DATA.evlerimizden;
+      const blendT = morph23 > 0 ? morph23 : morph12;
+
+      drawHoloRibbon(
+        400, 488 + yOff, 1120, 54,
+        activeProf, t,
+        INK_DARK, SAGE_DARK,
+        a4a,
+        nextProf, blendT
+      );
+
+      const resolveP = arrive(t, 16.05, 0.48);
+      ctx.font = font(400, 30);
+      if (resolveP < 0.99) {
+        ctx.save();
+        ctx.globalAlpha = a4a * (1 - resolveP);
+        ctx.fillStyle = MUTED_DARK;
+        ctx.fillText("2,048 floats", 960, 616 + yOff);
+        ctx.restore();
+      }
+      if (resolveP > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = a4a * resolveP;
+        ctx.fillStyle = SAGE_DARK;
+        ctx.fillText("100% lossless · 636/636 in float32 & float16", 960, 616 + yOff + 10 * (1 - resolveP));
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Sub-beat 4B: Two ultra-clean comparative horizontal bars (16.82s - 19.70s)
+    if (t >= 16.80) {
+      const bars = [
+        {
+          t0: 16.82,
+          y: 412,
+          label: "Rust AVX2 lossless decode",
+          stat: "85.5× faster",
+          sub: "353 KB, zero dependencies",
+          fillFrac: 0.94,
+        },
+        {
+          t0: 17.08,
+          y: 626,
+          label: "4-bit codebase search",
+          stat: "0.97 ms",
+          sub: "2× faster than float32 · 8× less RAM",
+          fillFrac: 0.78,
+        },
+      ];
+      const barLeft = 390;
+      const barWidth = 1140;
+      const drift4 = Math.sin((t - 16.8) * 0.65) * 2.5;
+
+      for (const b of bars) {
+        const e = arrive(t, b.t0, 0.55);
+        const fillE = arrive(t, b.t0 + 0.08, 0.78);
+        const yB = b.y + 22 * (1 - e);
+
+        ctx.save();
+        ctx.globalAlpha = e;
+        ctx.textBaseline = "alphabetic";
+
+        ctx.font = font(500, 36);
+        ctx.textAlign = "left";
+        ctx.fillStyle = INK_DARK;
+        ctx.fillText(b.label, barLeft, yB);
+
+        ctx.font = font(600, 48);
+        ctx.textAlign = "right";
+        ctx.fillStyle = SAGE_DARK;
+        ctx.fillText(b.stat, barLeft + barWidth + drift4 * 0.4, yB);
+
+        const trackY = yB + 26;
+        ctx.fillStyle = "rgba(235, 227, 209, 0.12)";
+        ctx.fillRect(barLeft, trackY, barWidth, 8);
+        ctx.fillStyle = SAGE_DARK;
+        ctx.fillRect(barLeft, trackY, barWidth * b.fillFrac * fillE, 8);
+
+        ctx.font = font(400, 26);
+        ctx.textAlign = "left";
+        ctx.fillStyle = MUTED_DARK;
+        ctx.fillText(b.sub, barLeft, trackY + 46);
+        ctx.restore();
+      }
+    }
+  }
+
+  // Render Beat 5 (19.2s - 24.0s) on parchment #F6F1E4
+  function renderLightBeat5(t) {
+    ctx.fillStyle = PARCHMENT;
+    ctx.fillRect(0, 0, W, H);
+
+    // 33 crisp vertical hairline proof ticks (19.45s - 21.40s) -> fold smoothly into TBC emblem
+    const foldP = t >= 21.40 ? travel(t, 21.40, 0.78) : 0;
+    const emblemCx = M.lockLeft + M.emblemSize / 2;
+    const emblemCy = 532;
+
+    if (foldP < 0.999) {
+      const nTicks = 33;
+      const spanW = 960;
+      const startX = 960 - spanW / 2;
+      const tickBaseY = 472;
+      ctx.save();
+      for (let i = 0; i < nTicks; i++) {
+        const tickT0 = 19.45 + (i / (nTicks - 1)) * 0.70;
+        const tickIn = arrive(t, tickT0, 0.18);
+        if (tickIn <= 0.001) continue;
+        const origX = startX + (i / (nTicks - 1)) * spanW;
+        const x = mix(origX, emblemCx, foldP);
+        const y = mix(tickBaseY, emblemCy, foldP);
+        const h = mix(54 * tickIn, 32, foldP);
+        const tickAlpha = tickIn * (1 - phase(foldP, 0.55, 0.45));
+        ctx.globalAlpha = tickAlpha;
+        ctx.fillStyle = (i % 4 === 0) ? SAGE_LIGHT : INK_LIGHT;
+        ctx.fillRect(x - 1.4, y - h / 2, 2.8, h);
+      }
+      ctx.restore();
+    }
+
+    // Lean 4 proof line (19.65s - 21.85s)
+    if (t >= 19.65 && t <= 21.90) {
+      const leanIn = arrive(t, 19.65, 0.52);
+      const leanOut = t >= 21.35 ? leave(t, 21.35, 0.42) : 0;
+      ctx.save();
+      ctx.font = font(400, 32);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.globalAlpha = leanIn * (1 - leanOut);
+      ctx.fillStyle = MUTED_LIGHT;
+      ctx.fillText(
+        "33 pure-kernel Lean 4 theorems · zero Mathlib · zero sorry",
+        960,
+        584 + 14 * (1 - leanIn) + 22 * leanOut
+      );
+      ctx.restore();
+    }
+
+    // Final TBC Research emblem + morph-hrr lockup (21.65s - 24.00s; 100% STILL 22.80s - 24.00s!)
+    if (t >= 21.65) {
+      const embIn = arrive(t, 21.75, 0.55);
+      const textIn = arrive(t, 21.90, 0.65);
+      const shiftX = 24 * (1 - textIn);
+
+      drawTbcEmblem(emblemCx, emblemCy, M.emblemSize, embIn);
+
+      const textX = M.lockLeft + M.emblemSize + M.lockGap + shiftX;
+      ctx.save();
+      ctx.globalAlpha = textIn;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = font(500, 68);
+      ctx.fillStyle = INK_LIGHT;
+      ctx.fillText("morph-hrr", textX, 534);
+
+      ctx.font = font(400, 28);
+      ctx.fillStyle = MUTED_LIGHT;
+      ctx.fillText("tbcresearch.org/morph-hrr", textX + 2, 578);
+      ctx.restore();
+    }
+  }
+
+  function draw(f, n) {
+    initMetrics();
+    const t = f / FPS;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+
+    if (t < 14.60) {
+      renderLightBeats123(t);
+    } else if (t < 15.15) {
+      const wipeX = W * travel(t, 14.60, 0.55);
+      renderLightBeats123(t);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, wipeX, H);
+      ctx.clip();
+      renderDarkBeat4(t);
+      ctx.restore();
+
+      const prof = MORPH_DATA.HTTPSConnection;
+      ctx.save();
+      ctx.strokeStyle = SAGE_DARK;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.65 * Math.sin(Math.PI * phase(t, 14.60, 0.55));
+      ctx.beginPath();
+      ctx.moveTo(wipeX, 0);
+      ctx.lineTo(wipeX, H);
+      ctx.stroke();
+
+      const segH = H / prof.rms.length;
+      for (let i = 0; i < prof.rms.length; i++) {
+        const wBar = (6 + 34 * prof.rms[i]) * Math.sin(Math.PI * phase(t, 14.60, 0.55));
+        ctx.fillStyle = (i % 2 === 0) ? SAGE_DARK : INK_DARK;
+        ctx.globalAlpha = 0.78;
+        ctx.fillRect(wipeX - wBar * 0.5, i * segH + 4, wBar, segH - 8);
+      }
+      ctx.restore();
+    } else if (t < 19.20) {
+      renderDarkBeat4(t);
+    } else if (t < 19.70) {
+      const wipeX = W * (1 - travel(t, 19.20, 0.50));
+      renderDarkBeat4(t);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(wipeX, 0, W - wipeX, H);
+      ctx.clip();
+      renderLightBeat5(t);
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = VERMILION;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(wipeX, 0);
+      ctx.lineTo(wipeX, H);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      renderLightBeat5(t);
+    }
+  }
+
+  const ready = Promise.all([
+    document.fonts.load('400 32px "DM Sans"'),
+    document.fonts.load('500 56px "DM Sans"'),
+    document.fonts.load('500 76px "DM Sans"'),
+    document.fonts.load('600 56px "DM Sans"'),
+    document.fonts.ready,
+  ]).then(() => {
+    initMetrics();
+  });
+
+  window.cinetic = {
+    canvas,
+    fps: FPS,
+    frames: TOTAL_FRAMES,
+    cuts: [],
+    ready,
+    draw,
+  };
+
+  if (!isRender) {
+    const scrub = document.getElementById("scrub");
+    const tc = document.getElementById("tc");
+    const playBtn = document.getElementById("playBtn");
+    let playing = false;
+    let curFrame = 0;
+    let lastTs = 0;
+
+    function show(idx) {
+      curFrame = Math.max(0, Math.min(TOTAL_FRAMES - 1, idx));
+      const n = Math.floor(curFrame);
+      draw(curFrame, n);
+      scrub.value = String(n);
+      tc.textContent = `${(curFrame / FPS).toFixed(2).padStart(5, "0")}s · f${n}`;
+    }
+
+    ready.then(() => show(0));
+    scrub.addEventListener("input", () => {
+      playing = false;
+      playBtn.textContent = "Play";
+      show(Number(scrub.value));
+    });
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "Pause" : "Play";
+      if (playing) {
+        if (curFrame >= TOTAL_FRAMES - 1) curFrame = 0;
+        lastTs = performance.now();
+        requestAnimationFrame(tick);
+      }
+    });
+    function tick(now) {
+      if (!playing) return;
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      curFrame += dt * FPS;
+      if (curFrame >= TOTAL_FRAMES - 1) {
+        show(TOTAL_FRAMES - 1);
+        playing = false;
+        playBtn.textContent = "Play";
+        return;
+      }
+      show(curFrame);
+      requestAnimationFrame(tick);
+    }
+  }
+})();
+</script>
+</body>
+</html>
