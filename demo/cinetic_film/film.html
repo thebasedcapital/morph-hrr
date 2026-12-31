@@ -277,37 +277,40 @@
     return out;
   }
 
+  // Official TBC Research emblem inside vermilion rounded square (from original launch cut)
   function drawTbcEmblem(cx, cy, size, alpha = 1) {
+    if (alpha <= 0.002) return;
+    const x0 = cx - size / 2;
+    const y0 = cy - size / 2;
+    const sc = size / 40;
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(cx, cy);
-    const r = size / 2;
-    // Architectural concentric ring + wave mark
-    ctx.fillStyle = C.ink;
-    roundRect(-r, -r, size, size, size * 0.24);
+    ctx.globalAlpha *= alpha;
+    roundRect(x0, y0, size, size, Math.round(size * 0.15));
+    ctx.fillStyle = C.vermilion;
     ctx.fill();
 
+    ctx.translate(x0, y0);
+    ctx.scale(sc, sc);
     ctx.strokeStyle = C.paper;
-    ctx.lineWidth = size * 0.045;
+    ctx.lineWidth = 2.35;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc(0, 0, size * 0.30, 0, Math.PI * 2);
+    ctx.moveTo(8, 29);
+    ctx.lineTo(20, 8);
+    ctx.lineTo(32, 29);
+    ctx.lineTo(8, 29);
+    ctx.lineTo(26, 19);
+    ctx.lineTo(14, 19);
+    ctx.lineTo(20, 29);
     ctx.stroke();
 
-    // Inner holographic wave bar inside emblem
-    ctx.beginPath();
-    const span = size * 0.34;
-    for (let i = 0; i <= 32; i++) {
-      const u = i / 32;
-      const x = lerp(-span, span, u);
-      const env = Math.sin(u * Math.PI);
-      const y = -Math.sin(u * Math.PI * 4) * size * 0.14 * env;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    ctx.fillStyle = C.paper;
+    for (const [vx, vy] of [[20, 8], [8, 29], [32, 29]]) {
+      ctx.beginPath();
+      ctx.arc(vx, vy, 1.95, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.strokeStyle = C.vermilion;
-    ctx.lineWidth = size * 0.055;
-    ctx.lineCap = "round";
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -1442,68 +1445,84 @@
   }
 
   // =========================================================================
-  // ACT 7 (98.5s - 105.0s): MONUMENTAL TBC RESEARCH LOCKUP & 3.2S STILL HOLD
+  // ACT 7 (98.5s - 105.0s): ORIGINAL MONUMENTAL TBC RESEARCH LOCKUP & 3.2S STILL HOLD
   // =========================================================================
   function renderAct7(t) {
     drawPaperBg(false);
     // Clamp all animation at t >= 101.78s for rock-solid 3.22s still hold
     const tc = Math.min(t, 101.78);
 
-    const embU = easeOutExpo(invLerp(98.6, 100.0, tc));
-    const titleU = easeOutExpo(invLerp(99.2, 100.6, tc));
-    const subU = easeOutCubic(invLerp(100.0, 101.1, tc));
-    const urlU = easeOutCubic(invLerp(100.6, 101.6, tc));
+    const embIn = easeOutExpo(invLerp(98.7, 100.1, tc));
+    const textIn = easeOutExpo(invLerp(99.2, 100.8, tc));
+    const shiftX = 28 * (1 - textIn);
 
-    // Subtle background wave ribbon behind lockup
+    // Subtle concentric holographic phase rings & precision safe-frame registration ticks
     ctx.save();
-    ctx.globalAlpha = 0.22 * embU;
-    drawWaveTrack(REAL.rebreakable.signed, 140, 220, W - 280, 640, {
-      color: C.cobalt,
-      fillAlpha: 0.05,
-      lineWidth: 2.5,
-      progress: embU,
-      phase: 0.6,
-    });
+    const ringTime = Math.min(tc - 98.5, 3.28);
+    const rcx = 960 + Math.sin(ringTime * 0.35) * 18;
+    const rcy = 540 + Math.cos(ringTime * 0.28) * 12;
+    ctx.strokeStyle = "rgba(42, 38, 32, 0.036)";
+    ctx.lineWidth = 1.2;
+    for (let r = 240; r <= 880; r += 160) {
+      ctx.beginPath();
+      ctx.arc(rcx, rcy, r + Math.sin(ringTime * 0.9 + r * 0.01) * 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(42, 38, 32, 0.16)";
+    ctx.lineWidth = 1.5;
+    for (const [x, y, dx, dy] of [[164, 94, 1, 1], [1756, 94, -1, 1], [164, 986, 1, -1], [1756, 986, -1, -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(x + dx * 16, y);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, y + dy * 16);
+      ctx.stroke();
+    }
     ctx.restore();
 
-    // Monumental 152px TBC Research emblem
-    drawTbcEmblem(W / 2, 312 + lerp(28, 0, embU), 152, embU);
+    // Measure monumental horizontal lockup (148px TBC emblem + 44px gap + 120px "morph-hrr" + " v1.1")
+    const emblemSize = 148;
+    const lockGap = 44;
+    setFont(600, 120);
+    const wTitle = ctx.measureText("morph-hrr").width;
+    setFont(500, 44);
+    const wVer = ctx.measureText(" v1.1").width;
+    setFont(400, 44);
+    const wUrl = ctx.measureText("tbcresearch.org/morph-hrr").width;
+    const lockTextW = Math.max(wTitle + wVer, wUrl);
+    const lockTotalW = emblemSize + lockGap + lockTextW;
+    const lockLeft = 960 - lockTotalW / 2;
 
-    // Monumental 122px title
+    const emblemCx = lockLeft + emblemSize / 2;
+    const emblemCy = 492 + 16 * (1 - embIn);
+    drawTbcEmblem(emblemCx, emblemCy, emblemSize, embIn);
+
+    const textX = lockLeft + emblemSize + lockGap + shiftX;
     ctx.save();
-    ctx.globalAlpha = titleU;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    setFont(800, 122);
+    ctx.globalAlpha = textIn;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    setFont(600, 120);
     ctx.fillStyle = C.ink;
-    ctx.fillText("morph-hrr v1.1", W / 2, 524 + lerp(24, 0, titleU));
-    ctx.restore();
+    ctx.fillText("morph-hrr", textX, 492);
 
-    // Plain-English tagline
-    ctx.save();
-    ctx.globalAlpha = subU;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    setFont(500, 40);
+    setFont(500, 44);
+    ctx.fillStyle = C.sage;
+    ctx.fillText(" v1.1", textX + wTitle, 492);
+
+    setFont(400, 44);
     ctx.fillStyle = C.inkSoft;
-    ctx.fillText("Lossless holographic vectors for AI", W / 2, 644 + lerp(16, 0, subU));
-    ctx.restore();
+    ctx.fillText("tbcresearch.org/morph-hrr", textX + 4, 560);
 
-    // URL pill + TBC Research credit
-    ctx.save();
-    ctx.globalAlpha = urlU;
-    ctx.fillStyle = C.ink;
-    roundRect(W / 2 - 270, 728, 540, 76, 38);
-    ctx.fill();
+    // Clean architectural footer line
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    setFont(700, 30);
-    ctx.fillStyle = C.paper;
-    ctx.fillText("tbcresearch.org/morph-hrr", W / 2, 766);
-
-    setFont(600, 22);
-    ctx.fillStyle = C.inkMute;
-    ctx.fillText("TBC RESEARCH  ·  OPEN SOURCE", W / 2, 868);
+    setFont(400, 34);
+    ctx.fillStyle = C.inkSoft;
+    ctx.fillText(
+      "Lossless holographic vectors for AI\u00A0\u00A0·\u00A0\u00A0TBC Research",
+      960,
+      692 + 14 * (1 - textIn)
+    );
     ctx.restore();
   }
 
@@ -1577,8 +1596,9 @@
   }
 
   const fontsReadyPromise = Promise.all([
-    document.fonts.load("500 40px 'DM Sans'"),
-    document.fonts.load("600 40px 'DM Sans'"),
+    document.fonts.load("400 44px 'DM Sans'"),
+    document.fonts.load("500 44px 'DM Sans'"),
+    document.fonts.load("600 120px 'DM Sans'"),
     document.fonts.load("700 40px 'DM Sans'"),
     document.fonts.load("800 40px 'DM Sans'"),
     document.fonts.ready,
